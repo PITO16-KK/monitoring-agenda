@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.event-bar-hover:hover {
+  filter: brightness(0.95);
+}

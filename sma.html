@@ -1,0 +1,2813 @@
+<!-- RISET — Kalender Monitoring Kegiatan Berbasis Bagian -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISET — Kalender Kegiatan | PT Pupuk Kujang</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#215C46',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#12503B',
+                        'primary-deep': '#163F31',
+                        'primary-deep-surface': '#1D4D3C',
+                        'primary-deep-border': '#2B624E',
+                        'soft-green': '#E4F0E8',
+                        'on-soft-green': '#12503B',
+                        'background': '#F5F7F6',
+                        'on-background': '#24332D',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#24332D',
+                        'surface-subtle': '#F5F7F6',
+                        'on-surface-subtle': '#53625A',
+                        'surface-hover': '#EAF3EC',
+                        'secondary-text': '#819087',
+                        'muted-text': '#53625A',
+                        'border': '#E2E8E4',
+                        'border-strong': '#BBCAC0',
+                        'weekend-bg': '#F8FAF9',
+                        'soft-blue': '#D8E2FF',
+                        'on-soft-blue': '#002E6A',
+                        'soft-blue-border': '#ADC6FF',
+                        'soft-amber': '#FFEDE3',
+                        'on-soft-amber': '#6E3900',
+                        'soft-amber-border': '#FFDCC3',
+                        'soft-lavender': '#EADDFF',
+                        'on-soft-lavender': '#3F008E',
+                        'soft-lavender-border': '#D2BBFF',
+                        'soft-green-border': '#B4CCBF',
+                        'status-pending': '#F0F3F1',
+                        'on-status-pending': '#3C4A42',
+                        'status-progress': '#D8E2FF',
+                        'on-status-progress': '#002E6A',
+                        'status-done': '#E4F0E8',
+                        'on-status-done': '#12503B',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '10px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'xs': '4px',
+                        'sm': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                    },
+                    fontFamily: {
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '200ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        dialog::backdrop {
+            background-color: rgba(36, 51, 45, 0.35);
+        }
+
+        .event-bar-hover:hover {
+            filter: brightness(0.95);
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body antialiased selection:bg-soft-green selection:text-on-soft-green">
+
+    <!-- App Shell -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/30 hidden lg:hidden"
+            onclick="toggleSidebar(false)"></div>
+
+        <!-- Left Navigation Sidebar -->
+        <aside id="left-sidebar"
+            class="fixed inset-y-0 left-0 z-40 w-60 bg-surface border-r border-border flex flex-col justify-between transform -translate-x-full transition-transform duration-surface-enter ease-surface-enter lg:static lg:translate-x-0 lg:min-h-screen shrink-0">
+            <div class="flex flex-col">
+                <!-- Brand Header -->
+                <div class="px-xl py-lg border-b border-border flex items-center justify-between">
+                    <div class="flex items-center gap-md">
+                        <div
+                            class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                            <i data-lucide="sprout" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="title-md"
+                                class="font-headline text-title-md text-on-surface leading-tight">RISET</span>
+                            <span data-design-text-token="label-md"
+                                class="text-label-md text-muted-text leading-tight">Activity Calendar</span>
+                        </div>
+                    </div>
+                    <button type="button" class="lg:hidden p-xs rounded text-muted-text hover:bg-surface-subtle"
+                        aria-label="Tutup menu" onclick="toggleSidebar(false)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="px-lg pt-lg pb-md">
+                    <button id="btn-tambah-agenda" data-component-id="button-with-icon" data-component-type="button"
+                        data-component-variant="with-icon" type="button" onclick="openGoogleForm()"
+                        class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg">Tambah Agenda</span>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav aria-label="Navigasi utama" class="px-md py-sm flex flex-col gap-xs">
+                    <button type="button" data-nav="kalender" onclick="setActiveNav('kalender')"
+                        class="nav-item w-full flex items-center gap-md px-md py-sm rounded bg-soft-green text-on-soft-green transition-colors duration-state-change text-left">
+                        <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg">Kalender Kegiatan</span>
+                    </button>
+                    <button type="button" data-nav="agenda-saya" onclick="setActiveNav('agenda-saya')"
+                        class="nav-item w-full flex items-center justify-between gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <span class="flex items-center gap-md">
+                            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                            <span data-design-text-token="body-sm" class="text-body-sm">Agenda Saya</span>
+                        </span>
+                        <span id="nav-my-count" data-design-text-token="label-sm"
+                            class="text-label-sm px-xs py-0.5 rounded-full bg-surface-subtle text-muted-text tabular-nums">0</span>
+                    </button>
+                    <button type="button" data-nav="riwayat" onclick="setActiveNav('riwayat')"
+                        class="nav-item w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Riwayat Kegiatan</span>
+                    </button>
+                    <button type="button" data-nav="bagian" onclick="setActiveNav('bagian')"
+                        class="nav-item w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Daftar Bagian</span>
+                    </button>
+                </nav>
+
+                <!-- Department Info Note & Backend Connection Status -->
+                <div class="mx-lg mt-lg p-md rounded-lg bg-surface-subtle border border-border flex flex-col gap-xs">
+                    <p data-design-text-token="label-sm" class="text-label-sm text-on-surface">PT Pupuk Kujang</p>
+                    <p data-design-text-token="label-md" class="text-label-md text-muted-text">Departemen Riset •
+                        Monitoring kegiatan berbasis bagian.</p>
+                    <button type="button" onclick="openBackendConfigModal()"
+                        class="mt-xs pt-xs border-t border-border flex items-center justify-between gap-xs text-left hover:opacity-85 transition-opacity">
+                        <span class="inline-flex items-center gap-xs min-w-0">
+                            <span id="backend-status-dot" class="w-2 h-2 rounded-full bg-muted-text shrink-0"></span>
+                            <span id="backend-status-label" data-design-text-token="label-md"
+                                class="text-label-md text-muted-text truncate">Mode Mock Lokal</span>
+                        </span>
+                        <span data-design-text-token="label-md" class="text-label-md text-primary shrink-0">Atur</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bottom User Profile (Simulated Active User) -->
+            <div class="p-lg border-t border-border flex items-center justify-between gap-sm">
+                <button type="button" onclick="openUserSwitchModal()"
+                    title="Ganti simulasi pengguna aktif"
+                    class="flex items-center gap-md min-w-0 text-left rounded p-xs -m-xs hover:bg-surface-subtle transition-colors duration-state-change flex-1">
+                    <div id="sidebar-user-avatar"
+                        class="w-9 h-9 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center shrink-0">
+                        <span id="sidebar-user-initials" data-design-text-token="label-sm" class="text-label-sm">FA</span>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <span id="sidebar-user-name" data-design-text-token="title-sm"
+                            class="text-title-sm text-on-surface truncate">Farhan</span>
+                        <span id="sidebar-user-section" data-design-text-token="label-md"
+                            class="text-label-md text-muted-text truncate">Administrator</span>
+                    </div>
+                </button>
+                <button type="button" onclick="openUserSwitchModal()" title="Simulasi pengguna aktif"
+                    aria-label="Ganti simulasi pengguna aktif"
+                    class="p-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change shrink-0">
+                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Main Header -->
+            <header
+                class="sticky top-0 z-20 bg-surface border-b border-border px-lg lg:px-2xl py-md flex items-center justify-between gap-lg">
+                <div class="flex items-center gap-md min-w-0">
+                    <button type="button"
+                        class="lg:hidden p-sm rounded border border-border text-muted-text hover:bg-surface-subtle"
+                        aria-label="Buka menu navigasi" onclick="toggleSidebar(true)">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                    <div class="flex flex-col min-w-0">
+                        <h1 id="page-heading" data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-on-surface truncate">Kalender Kegiatan</h1>
+                        <p id="page-subheading" data-design-text-token="body-sm"
+                            class="text-body-sm text-muted-text truncate">Pantau seluruh agenda pekerjaan antar bagian
+                            Departemen Riset dalam satu kalender.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-md shrink-0">
+                    <!-- Sync / Refresh Data Button -->
+                    <button id="btn-sync" type="button" onclick="syncFromBackend(true)"
+                        title="Sinkronkan data dari Google Sheets" aria-label="Sinkronkan data"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded border border-border bg-surface text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                        <i id="btn-sync-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Notification Bell -->
+                    <div class="relative">
+                        <button id="btn-notif" type="button" onclick="toggleNotifications()" aria-label="Notifikasi"
+                            class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-border bg-surface text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot"
+                                role="status" aria-label="Notifikasi baru"
+                                class="w-2 h-2 rounded-full bg-primary absolute top-1.5 right-1.5"></span>
+                        </button>
+                        <!-- Notification Popover (Section-oriented, no PIC leakage) -->
+                        <div id="notif-popover"
+                            class="hidden absolute right-0 mt-sm w-80 bg-surface border border-border rounded-lg p-lg shadow-lg z-30">
+                            <div class="flex items-center justify-between pb-sm border-b border-border mb-sm">
+                                <span data-design-text-token="title-sm" class="text-title-sm text-on-surface">Notifikasi
+                                    Terbaru</span>
+                                <span data-design-text-token="label-md" class="text-label-md text-primary">2 baru</span>
+                            </div>
+                            <div class="flex flex-col gap-sm">
+                                <div class="p-sm rounded bg-surface-subtle">
+                                    <p data-design-text-token="body-sm" class="text-body-sm text-on-surface">Bagian
+                                        <strong>Resource</strong> menambahkan agenda <strong>Evaluasi Anggaran</strong>
+                                        (9–11 Des).</p>
+                                    <span data-design-text-token="label-md" class="text-label-md text-muted-text">1 jam
+                                        yang lalu</span>
+                                </div>
+                                <div class="p-sm rounded bg-surface-subtle">
+                                    <p data-design-text-token="body-sm" class="text-body-sm text-on-surface">Agenda
+                                        bagian <strong>Administrator</strong> — <strong>Penyusunan Laporan
+                                            Riset</strong> ditandai Selesai.</p>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Kemarin</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Header Active User Profile -->
+                    <button type="button" onclick="openUserSwitchModal()"
+                        class="hidden sm:flex items-center gap-sm pl-md border-l border-border text-left hover:opacity-85 transition-opacity">
+                        <div id="header-user-avatar"
+                            class="w-8 h-8 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center">
+                            <span id="header-user-initials" data-design-text-token="label-sm"
+                                class="text-label-sm">FA</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span id="header-user-name" data-design-text-token="label-lg"
+                                class="text-label-lg text-on-surface leading-tight">Farhan</span>
+                            <span id="header-user-status" data-design-text-token="label-md"
+                                class="text-label-md text-muted-text leading-tight">Login aktif</span>
+                        </div>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Workspace Body: Full-Width Main Calendar -->
+            <div class="flex-1 flex min-w-0">
+
+                <!-- Center Content -->
+                <main class="flex-1 flex flex-col gap-lg p-lg lg:p-2xl min-w-0">
+
+                    <!-- Active Scope Notice (only shown for Agenda Saya / Riwayat mode) -->
+                    <div id="nav-scope-banner"
+                        class="hidden items-center justify-between gap-md px-lg py-sm rounded-lg bg-soft-green/60 border border-soft-green-border text-on-soft-green">
+                        <div class="flex items-center gap-sm min-w-0">
+                            <i data-lucide="filter" class="w-4 h-4 shrink-0"></i>
+                            <span id="nav-scope-text" class="text-body-sm truncate"></span>
+                        </div>
+                        <button type="button" onclick="setActiveNav('kalender')"
+                            class="text-label-lg text-primary hover:underline shrink-0">Kembali ke Semua Agenda</button>
+                    </div>
+
+                    <!-- Calendar Toolbar (Single Horizontal Row) -->
+                    <section aria-label="Kontrol Kalender"
+                        class="flex flex-nowrap items-center justify-between gap-sm overflow-x-auto">
+                        <!-- Left Toolbar: Month/Year + Nav + Hari Ini + View Switcher -->
+                        <div class="flex flex-nowrap items-center gap-sm shrink-0">
+                            <div
+                                class="inline-flex items-center bg-surface border border-border rounded overflow-hidden shrink-0">
+                                <button type="button" onclick="navigateMonth(-1)" aria-label="Bulan sebelumnya"
+                                    class="p-sm text-muted-text hover:bg-surface-subtle hover:text-on-surface border-r border-border transition-colors duration-state-change">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <select id="month-year-select" aria-label="Pilih bulan dan tahun"
+                                    onchange="onMonthSelect(this.value)"
+                                    class="border-0 bg-surface text-title-sm text-on-surface py-xs pl-sm pr-7 focus:ring-0 cursor-pointer whitespace-nowrap">
+                                    <!-- Populated dynamically -->
+                                </select>
+                                <button type="button" onclick="navigateMonth(1)" aria-label="Bulan berikutnya"
+                                    class="p-sm text-muted-text hover:bg-surface-subtle hover:text-on-surface border-l border-border transition-colors duration-state-change">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- Hari Ini -->
+                            <button data-component-id="button-secondary" data-component-type="button"
+                                data-component-variant="secondary" type="button" onclick="goToToday()"
+                                class="inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-surface text-on-surface border border-border hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change whitespace-nowrap shrink-0">
+                                <span data-design-text-token="label-lg" class="text-label-lg">Hari Ini</span>
+                            </button>
+
+                            <!-- View Switcher -->
+                            <div class="inline-flex items-center bg-surface border border-border rounded p-0.5 shrink-0"
+                                role="group" aria-label="Tampilan kalender">
+                                <button type="button" data-view="month" onclick="setViewMode('month')"
+                                    class="view-btn px-sm py-xs rounded-sm bg-soft-green text-on-soft-green text-label-lg transition-colors duration-state-change whitespace-nowrap">Bulan</button>
+                                <button type="button" data-view="week" onclick="setViewMode('week')"
+                                    class="view-btn px-sm py-xs rounded-sm text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change whitespace-nowrap">Minggu</button>
+                                <button type="button" data-view="day" onclick="setViewMode('day')"
+                                    class="view-btn px-sm py-xs rounded-sm text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change whitespace-nowrap">Hari</button>
+                            </div>
+                        </div>
+
+                        <!-- Right Toolbar: Search, Filter Bagian, Filter Status -->
+                        <div class="flex flex-nowrap items-center gap-sm shrink-0">
+                            <div class="relative shrink-0">
+                                <i data-lucide="search"
+                                    class="w-4 h-4 text-muted-text absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input id="search-input" type="search" placeholder="Cari agenda..."
+                                    oninput="applyFilters()"
+                                    class="w-40 xl:w-48 pl-8 pr-sm py-sm rounded border border-border bg-surface text-body-sm text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary">
+                            </div>
+
+                            <select id="filter-section" aria-label="Filter berdasarkan bagian" onchange="applyFilters()"
+                                class="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-sm pr-7 focus:border-primary focus:ring-primary cursor-pointer shrink-0">
+                                <!-- Populated dynamically from SECTIONS -->
+                            </select>
+
+                            <select id="filter-status" aria-label="Filter berdasarkan status" onchange="applyFilters()"
+                                class="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-sm pr-7 focus:border-primary focus:ring-primary cursor-pointer shrink-0">
+                                <option value="all">Semua Status</option>
+                                <option value="Belum Dimulai">Belum Dimulai</option>
+                                <option value="Dalam Proses">Dalam Proses</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- MAIN CALENDAR CONTAINER (Dominant Element) -->
+                    <section id="calendar-container" aria-label="Kalender Bulanan"
+                        class="flex-1 bg-surface border border-border rounded-lg overflow-x-auto flex flex-col">
+                        <!-- Rendered by JS -->
+                    </section>
+
+                </main>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Activity Modal (640px centered on desktop, full-screen sheet on mobile) -->
+    <dialog id="activity-modal" data-component-id="modal-standard" data-component-type="modal"
+        data-component-variant="standard" aria-labelledby="modal-title" aria-describedby="modal-desc"
+        oncancel="event.preventDefault(); attemptCloseActivityModal();"
+        class="w-full max-w-[640px] max-sm:m-0 max-sm:max-w-none max-sm:w-full max-sm:h-full max-sm:max-h-full max-sm:rounded-none rounded-xl bg-surface border border-border p-0 text-on-surface shadow-xl overflow-hidden">
+        <div class="flex flex-col max-h-[90vh] max-sm:max-h-full max-sm:h-full">
+            <header class="px-2xl py-lg border-b border-border flex items-start justify-between gap-md shrink-0">
+                <div class="flex flex-col gap-xs min-w-0">
+                    <div class="flex flex-wrap items-center gap-sm">
+                        <span id="modal-code" data-design-text-token="mono-sm"
+                            class="font-mono text-mono-sm text-muted-text bg-surface-subtle px-sm py-xs rounded border border-border">AG-2026-004</span>
+                        <span id="modal-section-pill" data-design-text-token="label-sm"
+                            class="text-label-sm px-sm py-xs rounded-full border">Administrator</span>
+                        <span id="modal-status-badge" data-design-text-token="label-sm"
+                            class="text-label-sm px-sm py-xs rounded-full">Dalam Proses</span>
+                        <span id="modal-owner-pill" data-design-text-token="label-sm"
+                            class="hidden text-label-sm px-sm py-xs rounded-full bg-soft-green text-on-soft-green">Agenda
+                            milik Anda</span>
+                    </div>
+                    <h2 id="modal-title" data-design-text-token="headline-md"
+                        class="font-headline text-headline-md text-on-surface mt-xs">Judul Agenda</h2>
+                </div>
+                <button type="button" onclick="attemptCloseActivityModal()" aria-label="Tutup dialog"
+                    class="inline-flex items-center justify-center w-8 h-8 rounded border border-border text-muted-text hover:bg-surface-subtle shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </header>
+
+            <div id="modal-desc" class="flex-1 overflow-y-auto px-2xl py-xl flex flex-col gap-lg">
+                <!-- PIC (ONLY shown in Detail Modal) & Location -->
+                <div class="flex flex-wrap items-center justify-between gap-md shrink-0">
+                    <div class="flex items-center gap-md">
+                        <span id="modal-pic-avatar"
+                            class="w-9 h-9 rounded-full flex items-center justify-center text-label-sm shrink-0 border">FA</span>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="label-md" class="text-label-md text-muted-text">PIC
+                                Kegiatan</span>
+                            <span id="modal-pic-name" data-design-text-token="title-sm"
+                                class="text-title-sm text-on-surface">Farhan</span>
+                            <span id="modal-department" data-design-text-token="label-md"
+                                class="text-label-md text-muted-text">Bagian Administrator • Departemen Riset</span>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Lokasi
+                            Kegiatan</span>
+                        <span id="modal-location" data-design-text-token="label-lg"
+                            class="text-label-lg text-on-surface inline-flex items-center gap-xs">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-muted-text"></i>
+                            <span>Kantor Riset</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Read-only Schedule Grid -->
+                <div
+                    class="grid grid-cols-2 sm:grid-cols-3 gap-md p-lg rounded-lg bg-surface-subtle border border-border shrink-0">
+                    <div>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Tanggal
+                            Mulai</span>
+                        <span id="modal-start" data-design-text-token="title-sm"
+                            class="text-title-sm text-on-surface tabular-nums"></span>
+                    </div>
+                    <div>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Target
+                            Selesai</span>
+                        <span id="modal-end" data-design-text-token="title-sm"
+                            class="text-title-sm text-on-surface tabular-nums"></span>
+                    </div>
+                    <div>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Durasi
+                            Kegiatan</span>
+                        <span id="modal-duration" data-design-text-token="mono-sm"
+                            class="font-mono text-mono-sm text-on-surface tabular-nums"></span>
+                    </div>
+                    <div id="modal-actual-wrap" class="col-span-2 sm:col-span-3 pt-sm border-t border-border">
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Tanggal
+                            Realisasi Selesai</span>
+                        <span id="modal-actual" data-design-text-token="title-sm"
+                            class="text-title-sm text-primary tabular-nums">-</span>
+                    </div>
+                </div>
+
+                <!-- Description & Notes (Read-only) -->
+                <div class="flex flex-col gap-md shrink-0">
+                    <div>
+                        <span data-design-text-token="label-md"
+                            class="text-label-md text-muted-text block mb-xs">Deskripsi Kegiatan</span>
+                        <p id="modal-description" data-design-text-token="body-md" class="text-body-md text-on-surface">
+                        </p>
+                    </div>
+                    <div>
+                        <span data-design-text-token="label-md"
+                            class="text-label-md text-muted-text block mb-xs">Catatan</span>
+                        <p id="modal-notes" data-design-text-token="body-sm"
+                            class="text-body-sm text-muted-text bg-surface-subtle border border-border rounded-lg p-md">
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Documentation Link Display (Visible to ALL users as proof of completion) -->
+                <div id="modal-doc-link-wrap" class="hidden shrink-0">
+                    <span data-design-text-token="label-md"
+                        class="text-label-md text-muted-text block mb-xs">Bukti Penyelesaian (Link Dokumentasi)</span>
+                    <div id="modal-doc-link-card"
+                        class="hidden items-center justify-between gap-sm p-md rounded-lg bg-soft-green/40 border border-soft-green-border">
+                        <a id="modal-doc-link" href="#" target="_blank" rel="noopener noreferrer"
+                            class="group flex items-center gap-sm min-w-0 flex-1 hover:opacity-85 transition-opacity">
+                            <span
+                                class="w-8 h-8 rounded bg-surface border border-soft-green-border text-primary flex items-center justify-center shrink-0">
+                                <i data-lucide="link-2" class="w-4 h-4"></i>
+                            </span>
+                            <span class="flex flex-col min-w-0">
+                                <span data-design-text-token="label-lg"
+                                    class="text-label-lg text-on-soft-green leading-tight inline-flex items-center gap-xs">
+                                    <span>Buka Dokumentasi</span>
+                                    <i data-lucide="external-link"
+                                        class="w-3.5 h-3.5 text-primary shrink-0 group-hover:translate-x-0.5 transition-transform"></i>
+                                </span>
+                                <span id="modal-doc-link-text" data-design-text-token="mono-sm"
+                                    class="font-mono text-mono-sm text-primary truncate"></span>
+                            </span>
+                        </a>
+                        <button type="button" onclick="copyModalDocLink()" title="Salin link dokumentasi"
+                            class="inline-flex items-center gap-xs px-sm py-xs rounded border border-soft-green-border bg-surface text-on-soft-green hover:bg-soft-green text-label-md shrink-0 transition-colors duration-state-change">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin</span>
+                        </button>
+                    </div>
+                    <p id="modal-doc-link-empty" data-design-text-token="body-sm"
+                        class="hidden text-body-sm text-muted-text bg-surface-subtle border border-border rounded-lg p-md">
+                        Belum ada link dokumentasi penyelesaian yang dilampirkan.
+                    </p>
+                </div>
+
+                <!-- Ownership Area (Variant A Editable only) -->
+                <div id="modal-ownership-area" class="hidden shrink-0"></div>
+
+                <div class="flex items-center justify-between text-muted-text shrink-0">
+                    <span class="inline-flex items-center gap-xs">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span id="modal-updated" data-design-text-token="label-md" class="text-label-md">Terakhir
+                            Diperbarui: -</span>
+                    </span>
+                </div>
+            </div>
+
+            <footer id="modal-footer"
+                class="px-2xl py-lg border-t border-border bg-surface-subtle flex items-center justify-end gap-sm shrink-0">
+                <!-- Populated dynamically per variant -->
+            </footer>
+        </div>
+    </dialog>
+
+    <!-- Unsaved Changes Confirmation Dialog -->
+    <dialog id="discard-modal" role="alertdialog" data-component-id="modal-alert" data-component-type="modal"
+        data-component-variant="alert" aria-labelledby="discard-title" aria-describedby="discard-body"
+        class="w-full max-w-sm rounded-xl bg-surface border border-border p-2xl text-on-surface shadow-xl">
+        <header class="mb-sm">
+            <h2 id="discard-title" data-design-text-token="title-md"
+                class="font-headline text-title-md text-on-surface">Batalkan perubahan?</h2>
+        </header>
+        <div id="discard-body" class="mb-xl">
+            <p data-design-text-token="body-sm" class="text-body-sm text-muted-text">Perubahan status atau link
+                dokumentasi yang belum disimpan akan hilang jika Anda menutup jendela ini.</p>
+        </div>
+        <footer class="flex items-center justify-end gap-sm">
+            <button type="button" onclick="document.getElementById('discard-modal').close()"
+                class="px-lg py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-lg" class="text-label-lg">Lanjut Mengubah</span>
+            </button>
+            <button type="button" onclick="confirmDiscardChanges()"
+                class="px-lg py-sm rounded bg-error text-on-error hover:opacity-90">
+                <span data-design-text-token="label-lg" class="text-label-lg">Buang Perubahan</span>
+            </button>
+        </footer>
+    </dialog>
+
+    <!-- Daftar Bagian Quick Modal (Lightweight placeholder per Req 10 — full page out of scope) -->
+    <dialog id="sections-modal" aria-labelledby="sec-dir-title" onclose="syncNavHighlight()"
+        class="w-full max-w-md rounded-xl bg-surface border border-border p-2xl text-on-surface shadow-xl">
+        <header class="flex items-center justify-between pb-md border-b border-border mb-lg">
+            <div>
+                <h2 id="sec-dir-title" data-design-text-token="headline-md"
+                    class="font-headline text-headline-md text-on-surface">Daftar Bagian Riset</h2>
+                <p data-design-text-token="body-sm" class="text-body-sm text-muted-text">Departemen Riset PT Pupuk
+                    Kujang</p>
+            </div>
+            <button type="button" onclick="document.getElementById('sections-modal').close()" aria-label="Tutup"
+                class="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-text hover:bg-surface-subtle">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </header>
+        <div id="sections-modal-list" class="flex flex-col gap-sm mb-lg">
+            <!-- Rendered dynamically from SECTIONS -->
+        </div>
+        <p data-design-text-token="label-md"
+            class="text-label-md text-muted-text bg-surface-subtle border border-border rounded-lg p-md">
+            Halaman penuh Daftar Bagian akan diimplementasikan pada tahap berikutnya. Gunakan daftar di atas untuk
+            memfilter kalender berdasarkan bagian.
+        </p>
+    </dialog>
+
+    <!-- Active Simulated User Switcher Modal (Preserves mock active user simulation for permission testing) -->
+    <dialog id="user-switch-modal" aria-labelledby="user-switch-title"
+        class="w-full max-w-md rounded-xl bg-surface border border-border p-2xl text-on-surface shadow-xl">
+        <header class="flex items-center justify-between pb-md border-b border-border mb-lg">
+            <div>
+                <h2 id="user-switch-title" data-design-text-token="headline-md"
+                    class="font-headline text-headline-md text-on-surface">Simulasi Pengguna Aktif</h2>
+                <p data-design-text-token="body-sm" class="text-body-sm text-muted-text">Hak ubah status hanya dimiliki
+                    PIC sesuai kepemilikan agenda.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('user-switch-modal').close()" aria-label="Tutup"
+                class="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-text hover:bg-surface-subtle">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </header>
+        <div id="user-switch-list" class="flex flex-col gap-xs max-h-80 overflow-y-auto pr-xs">
+            <!-- Rendered dynamically from EMPLOYEES -->
+        </div>
+    </dialog>
+
+    <!-- Google Sheets Backend Configuration Modal -->
+    <dialog id="backend-config-modal" aria-labelledby="backend-config-title"
+        class="w-full max-w-lg rounded-xl bg-surface border border-border p-2xl text-on-surface shadow-xl">
+        <header class="flex items-center justify-between pb-md border-b border-border mb-lg">
+            <div>
+                <h2 id="backend-config-title" data-design-text-token="headline-md"
+                    class="font-headline text-headline-md text-on-surface">Koneksi Google Spreadsheet</h2>
+                <p data-design-text-token="body-sm" class="text-body-sm text-muted-text">Hubungkan ke Web App Google
+                    Apps Script atau gunakan mode mock lokal.</p>
+            </div>
+            <button type="button" onclick="document.getElementById('backend-config-modal').close()" aria-label="Tutup"
+                class="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-text hover:bg-surface-subtle">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </header>
+        <div class="flex flex-col gap-md mb-xl">
+            <div class="flex flex-col gap-xs">
+                <label for="cfg-api-url" data-design-text-token="label-lg" class="text-label-lg text-on-surface">URL Web
+                    App Google Apps Script</label>
+                <input id="cfg-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+                    class="w-full rounded border border-border bg-surface text-body-sm text-on-surface px-md py-sm focus:border-primary focus:ring-primary">
+                <p data-design-text-token="label-md" class="text-label-md text-muted-text">Kosongkan untuk berjalan
+                    dengan data mock lokal (`localStorage`).</p>
+            </div>
+            <div class="flex flex-col gap-xs">
+                <label for="cfg-form-url" data-design-text-token="label-lg" class="text-label-lg text-on-surface">URL
+                    Google Form Tambah Agenda</label>
+                <input id="cfg-form-url" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform"
+                    class="w-full rounded border border-border bg-surface text-body-sm text-on-surface px-md py-sm focus:border-primary focus:ring-primary">
+            </div>
+            <div id="cfg-test-result" class="hidden p-md rounded-lg border text-body-sm"></div>
+        </div>
+        <footer class="flex flex-wrap items-center justify-between gap-sm pt-md border-t border-border">
+            <button type="button" onclick="testBackendConnection()"
+                class="px-md py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-lg" class="text-label-lg">Uji Koneksi</span>
+            </button>
+            <div class="flex items-center gap-sm">
+                <button type="button" onclick="clearBackendConfig()"
+                    class="px-md py-sm rounded border border-border bg-surface text-muted-text hover:bg-surface-subtle">
+                    <span data-design-text-token="label-lg" class="text-label-lg">Mode Mock</span>
+                </button>
+                <button type="button" onclick="saveBackendConfig()"
+                    class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                    <span data-design-text-token="label-lg" class="text-label-lg">Simpan &amp; Sinkronkan</span>
+                </button>
+            </div>
+        </footer>
+    </dialog>
+
+    <!-- Confirmation Toast -->
+    <div id="toast" role="status" aria-live="polite"
+        class="fixed bottom-2xl right-2xl z-50 hidden items-center gap-sm px-lg py-md rounded-lg bg-primary text-on-primary shadow-lg">
+        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+        <span id="toast-message" data-design-text-token="label-lg" class="text-label-lg">Perubahan status berhasil
+            disimpan.</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 0. BACKEND CONFIGURATION (Google Apps Script + Google Spreadsheet)
+        // =========================================================================
+        // Tempel URL deployment Web App Google Apps Script di API_BASE_URL jika ingin
+        // langsung aktif permanen untuk semua pengguna. Jika kosong, otomatis memakai
+        // konfigurasi dari modal "Atur" atau fallback ke data mock lokal.
+        const APP_CONFIG = {
+            API_BASE_URL: '',
+            GOOGLE_FORM_URL: 'https://docs.google.com/forms/',
+            REQUEST_TIMEOUT_MS: 15000
+        };
+
+        const BACKEND_CONFIG_KEY = 'riset_sma_backend_config';
+
+        // =========================================================================
+        // 1. MASTER DATA ARCHITECTURE (3 Separated Entities: SECTIONS, EMPLOYEES, AGENDAS)
+        // =========================================================================
+        const SCHEMA_VERSION = 2;
+        const STORAGE_KEY = 'riset_sma_store_v2';
+        const LEGACY_BACKUP_KEY = 'riset_sma_legacy_backup';
+        const LEGACY_KEYS = ['riset_sma_store_v1', 'riset_activities', 'sma_activities', 'activities'];
+        const TODAY_STR = '2026-12-01'; // Mock baseline date (Dec 1, 2026)
+
+        const DEFAULT_SECTIONS = [
+            {
+                id: 'sec-admin',
+                name: 'Administrator',
+                color: '#002E6A',
+                backgroundColor: '#D8E2FF',
+                isActive: true
+            },
+            {
+                id: 'sec-agro1',
+                name: 'Agrotech 1',
+                color: '#12503B',
+                backgroundColor: '#E4F0E8',
+                isActive: true
+            },
+            {
+                id: 'sec-agro2',
+                name: 'Agrotech 2',
+                color: '#6E3900',
+                backgroundColor: '#FFEDE3',
+                isActive: true
+            },
+            {
+                id: 'sec-resource',
+                name: 'Resource',
+                color: '#3F008E',
+                backgroundColor: '#EADDFF',
+                isActive: true
+            }
+        ];
+
+        // Illustrative employee-to-section assignments (multiple employees per section)
+        const DEFAULT_EMPLOYEES = [
+            {
+                id: 'emp-farhan',
+                name: 'Farhan',
+                email: 'farhan@pupuk-kujang.co.id',
+                sectionId: 'sec-admin',
+                isActive: true
+            },
+            {
+                id: 'emp-dina',
+                name: 'Dina Pratiwi',
+                email: 'dina.pratiwi@pupuk-kujang.co.id',
+                sectionId: 'sec-admin',
+                isActive: true
+            },
+            {
+                id: 'emp-tardi',
+                name: 'Pak Tardi',
+                email: 'tardi@pupuk-kujang.co.id',
+                sectionId: 'sec-agro1',
+                isActive: true
+            },
+            {
+                id: 'emp-hendra',
+                name: 'Pak Hendra',
+                email: 'hendra@pupuk-kujang.co.id',
+                sectionId: 'sec-agro1',
+                isActive: true
+            },
+            {
+                id: 'emp-nelen',
+                name: 'Bu Nelen',
+                email: 'nelen@pupuk-kujang.co.id',
+                sectionId: 'sec-agro2',
+                isActive: true
+            },
+            {
+                id: 'emp-rizky',
+                name: 'Rizky Pratama',
+                email: 'rizky.pratama@pupuk-kujang.co.id',
+                sectionId: 'sec-agro2',
+                isActive: true
+            },
+            {
+                id: 'emp-gunes',
+                name: 'Pak Gunes',
+                email: 'gunes@pupuk-kujang.co.id',
+                sectionId: 'sec-resource',
+                isActive: true
+            },
+            {
+                id: 'emp-sinta',
+                name: 'Sinta Maharani',
+                email: 'sinta.maharani@pupuk-kujang.co.id',
+                sectionId: 'sec-resource',
+                isActive: true
+            }
+        ];
+
+        const DEFAULT_AGENDAS = [
+            {
+                id: 'AG-2026-001',
+                sectionId: 'sec-admin',
+                employeeId: 'emp-farhan',
+                title: 'Penyusunan Laporan Riset',
+                description: 'Penyusunan draf akhir laporan uji coba formulasi pupuk organik NPK untuk kuartal IV.',
+                startDate: '2026-12-01',
+                targetEndDate: '2026-12-04',
+                actualEndDate: '2026-12-04',
+                location: 'Kantor Riset',
+                status: 'Selesai',
+                documentationUrl: 'https://drive.google.com/drive/folders/laporan-riset-q4-2026',
+                notes: 'Lampiran data uji laboratorium telah divalidasi oleh Kepala Sub-Lab.',
+                createdAt: '2026-12-01T08:30:00+07:00',
+                updatedAt: '4 Des 2026, 16:15',
+                history: [
+                    { date: '1 Des 2026', time: '08:30', by: 'Farhan', action: 'Agenda dibuat' },
+                    { date: '2 Des 2026', time: '10:15', by: 'Farhan', action: 'Status diperbarui menjadi Dalam Proses' },
+                    { date: '4 Des 2026', time: '16:15', by: 'Farhan', action: 'Agenda diselesaikan' }
+                ]
+            },
+            {
+                id: 'AG-2026-002',
+                sectionId: 'sec-agro2',
+                employeeId: 'emp-nelen',
+                title: 'Evaluasi Hasil Panen',
+                description: 'Analisis bobot gabah kering panen dan efisiensi serapan nitrogen pada petak percobaan.',
+                startDate: '2026-12-02',
+                targetEndDate: '2026-12-05',
+                actualEndDate: null,
+                location: 'Laboratorium Agronomi',
+                status: 'Dalam Proses',
+                notes: 'Menunggu hasil pengeringan oven sampel blok C.',
+                createdAt: '2026-12-01T09:00:00+07:00',
+                updatedAt: '3 Des 2026, 11:20',
+                history: [
+                    { date: '1 Des 2026', time: '09:00', by: 'Bu Nelen', action: 'Agenda dibuat' },
+                    { date: '3 Des 2026', time: '11:20', by: 'Bu Nelen', action: 'Status diperbarui menjadi Dalam Proses' }
+                ]
+            },
+            {
+                id: 'AG-2026-003',
+                sectionId: 'sec-agro1',
+                employeeId: 'emp-tardi',
+                title: 'Monitoring Greenhouse',
+                description: 'Kalibrasi sensor kelembapan tanah, suhu ruang kaca, dan jadwal irigasi tetes.',
+                startDate: '2026-12-03',
+                targetEndDate: '2026-12-03',
+                actualEndDate: '2026-12-03',
+                location: 'Greenhouse Riset',
+                status: 'Selesai',
+                documentationUrl: 'https://drive.google.com/drive/folders/dokumentasi-greenhouse-des-2026',
+                notes: 'Seluruh sensor beroperasi dalam batas toleransi normal.',
+                createdAt: '2026-12-02T14:00:00+07:00',
+                updatedAt: '3 Des 2026, 15:40',
+                history: [
+                    { date: '2 Des 2026', time: '14:00', by: 'Pak Tardi', action: 'Agenda dibuat' },
+                    { date: '3 Des 2026', time: '15:40', by: 'Pak Tardi', action: 'Agenda diselesaikan' }
+                ]
+            },
+            {
+                id: 'AG-2026-004',
+                sectionId: 'sec-admin',
+                employeeId: 'emp-farhan',
+                title: 'Rekapitulasi Data Tanaman',
+                description: 'Melakukan rekapitulasi data pertumbuhan tanaman dan menyusun dokumentasi hasil pengamatan sebagai bahan laporan penelitian.',
+                startDate: '2026-12-07',
+                targetEndDate: '2026-12-10',
+                actualEndDate: null,
+                location: 'Kantor Riset',
+                status: 'Dalam Proses',
+                notes: 'Prioritaskan validasi data tinggi tanaman dan indeks klorofil dari lahan uji B2.',
+                createdAt: '2026-12-04T09:15:00+07:00',
+                updatedAt: '8 Des 2026, 14:20',
+                history: [
+                    { date: '4 Des 2026', time: '09:15', by: 'Farhan', action: 'Agenda dibuat' },
+                    { date: '8 Des 2026', time: '14:20', by: 'Farhan', action: 'Status diperbarui menjadi Dalam Proses' }
+                ]
+            },
+            {
+                id: 'AG-2026-005',
+                sectionId: 'sec-resource',
+                employeeId: 'emp-gunes',
+                title: 'Evaluasi Anggaran',
+                description: 'Melakukan evaluasi penggunaan anggaran kegiatan riset dan mencocokkan realisasi pengeluaran dengan rencana anggaran.',
+                startDate: '2026-12-09',
+                targetEndDate: '2026-12-11',
+                actualEndDate: null,
+                location: 'Kantor Riset',
+                status: 'Dalam Proses',
+                notes: 'Dokumen realisasi pengadaan reagen Q4 dilampirkan sebagai referensi.',
+                createdAt: '2026-12-05T08:45:00+07:00',
+                updatedAt: '9 Des 2026, 10:05',
+                history: [
+                    { date: '5 Des 2026', time: '08:45', by: 'Pak Gunes', action: 'Agenda dibuat' },
+                    { date: '9 Des 2026', time: '10:05', by: 'Pak Gunes', action: 'Status diperbarui menjadi Dalam Proses' }
+                ]
+            },
+            {
+                id: 'AG-2026-013',
+                sectionId: 'sec-admin',
+                employeeId: 'emp-dina',
+                title: 'Koordinasi Arsip Dokumen Riset',
+                description: 'Pengarsipan berita acara uji laboratorium dan sinkronisasi dokumen administrasi lintas bagian riset.',
+                startDate: '2026-12-09',
+                targetEndDate: '2026-12-10',
+                actualEndDate: null,
+                location: 'Ruang Arsip Riset',
+                status: 'Dalam Proses',
+                notes: 'Pastikan seluruh formulir persetujuan uji lapangan telah terindeks.',
+                createdAt: '2026-12-06T09:00:00+07:00',
+                updatedAt: '9 Des 2026, 09:30',
+                history: [
+                    { date: '6 Des 2026', time: '09:00', by: 'Dina Pratiwi', action: 'Agenda dibuat' },
+                    { date: '9 Des 2026', time: '09:30', by: 'Dina Pratiwi', action: 'Status diperbarui menjadi Dalam Proses' }
+                ]
+            },
+            {
+                id: 'AG-2026-006',
+                sectionId: 'sec-agro2',
+                employeeId: 'emp-nelen',
+                title: 'Rapat Koordinasi',
+                description: 'Sinkronisasi jadwal uji multilokasi bersama tim lapangan dan divisi produksi.',
+                startDate: '2026-12-14',
+                targetEndDate: '2026-12-14',
+                actualEndDate: null,
+                location: 'Ruang Rapat Riset',
+                status: 'Belum Dimulai',
+                notes: 'Agenda pembahasan mencakup alokasi lahan dan jadwal pengiriman sampel.',
+                createdAt: '2026-12-05T13:10:00+07:00',
+                updatedAt: '5 Des 2026, 13:10',
+                history: [
+                    { date: '5 Des 2026', time: '13:10', by: 'Bu Nelen', action: 'Agenda dibuat' }
+                ]
+            },
+            {
+                id: 'AG-2026-007',
+                sectionId: 'sec-agro1',
+                employeeId: 'emp-tardi',
+                title: 'Observasi Tanaman',
+                description: 'Pengamatan respons pertumbuhan fase vegetatif minggu ke-4 pada varietas padi unggulan.',
+                startDate: '2026-12-15',
+                targetEndDate: '2026-12-18',
+                actualEndDate: null,
+                location: 'Lahan Uji B2',
+                status: 'Dalam Proses',
+                notes: 'Pengambilan sampel dilakukan setiap pagi pukul 07.30 WIB.',
+                createdAt: '2026-12-10T11:00:00+07:00',
+                updatedAt: '15 Des 2026, 09:30',
+                history: [
+                    { date: '10 Des 2026', time: '11:00', by: 'Pak Tardi', action: 'Agenda dibuat' },
+                    { date: '15 Des 2026', time: '09:30', by: 'Pak Tardi', action: 'Status diperbarui menjadi Dalam Proses' }
+                ]
+            },
+            {
+                id: 'AG-2026-008',
+                sectionId: 'sec-agro2',
+                employeeId: 'emp-rizky',
+                title: 'Uji Kualitas Tanah',
+                description: 'Pengujian pH, C-organik, dan kadar hara makro sampel tanah lahan uji.',
+                startDate: '2026-12-21',
+                targetEndDate: '2026-12-23',
+                actualEndDate: null,
+                location: 'Laboratorium Kimia Tanah',
+                status: 'Dalam Proses',
+                notes: 'Gunakan metode spektrofotometri standar ISO.',
+                createdAt: '2026-12-18T15:00:00+07:00',
+                updatedAt: '21 Des 2026, 08:50',
+                history: [
+                    { date: '18 Des 2026', time: '15:00', by: 'Rizky Pratama', action: 'Agenda dibuat' },
+                    { date: '21 Des 2026', time: '08:50', by: 'Rizky Pratama', action: 'Status diperbarui menjadi Dalam Proses' }
+                ]
+            },
+            {
+                id: 'AG-2026-009',
+                sectionId: 'sec-admin',
+                employeeId: 'emp-farhan',
+                title: 'Validasi Data Lab',
+                description: 'Verifikasi hasil analisis spektrofotometri bersama analis kimia.',
+                startDate: '2026-12-22',
+                targetEndDate: '2026-12-22',
+                actualEndDate: null,
+                location: 'Kantor Riset',
+                status: 'Belum Dimulai',
+                notes: 'Bawa lembar kerja kalibrasi bulan Desember.',
+                createdAt: '2026-12-19T10:00:00+07:00',
+                updatedAt: '19 Des 2026, 10:00',
+                history: [
+                    { date: '19 Des 2026', time: '10:00', by: 'Farhan', action: 'Agenda dibuat' }
+                ]
+            },
+            {
+                id: 'AG-2026-010',
+                sectionId: 'sec-agro1',
+                employeeId: 'emp-hendra',
+                title: 'Perawatan Alat Uji',
+                description: 'Pembersihan berkala dan pengecekan pompa nutrisi greenhouse.',
+                startDate: '2026-12-22',
+                targetEndDate: '2026-12-22',
+                actualEndDate: null,
+                location: 'Greenhouse Riset',
+                status: 'Belum Dimulai',
+                notes: 'Pastikan filter irigasi diganti sebelum libur akhir tahun.',
+                createdAt: '2026-12-19T14:15:00+07:00',
+                updatedAt: '19 Des 2026, 14:15',
+                history: [
+                    { date: '19 Des 2026', time: '14:15', by: 'Pak Hendra', action: 'Agenda dibuat' }
+                ]
+            },
+            {
+                id: 'AG-2026-011',
+                sectionId: 'sec-resource',
+                employeeId: 'emp-sinta',
+                title: 'Audit Inventaris Reagen',
+                description: 'Pencatatan stok bahan kimia laboratorium akhir tahun.',
+                startDate: '2026-12-22',
+                targetEndDate: '2026-12-23',
+                actualEndDate: null,
+                location: 'Gudang Reagen',
+                status: 'Belum Dimulai',
+                notes: 'Cocokkan kartu stok fisik dengan sistem logistik.',
+                createdAt: '2026-12-20T09:20:00+07:00',
+                updatedAt: '20 Des 2026, 09:20',
+                history: [
+                    { date: '20 Des 2026', time: '09:20', by: 'Sinta Maharani', action: 'Agenda dibuat' }
+                ]
+            },
+            {
+                id: 'AG-2026-012',
+                sectionId: 'sec-agro2',
+                employeeId: 'emp-nelen',
+                title: 'Review Publikasi Riset',
+                description: 'Penelaahan naskah ilmiah internal sebelum pengajuan seminar.',
+                startDate: '2026-12-22',
+                targetEndDate: '2026-12-22',
+                actualEndDate: null,
+                location: 'Kantor Riset',
+                status: 'Belum Dimulai',
+                notes: 'Fokus pada bagian metodologi dan pembahasan hasil panen.',
+                createdAt: '2026-12-20T11:00:00+07:00',
+                updatedAt: '20 Des 2026, 11:00',
+                history: [
+                    { date: '20 Des 2026', time: '11:00', by: 'Bu Nelen', action: 'Agenda dibuat' }
+                ]
+            }
+        ];
+
+        const STATUS_STYLES = {
+            'Belum Dimulai': 'bg-status-pending text-on-status-pending',
+            'Dalam Proses': 'bg-status-progress text-on-status-progress',
+            'Selesai': 'bg-status-done text-on-status-done'
+        };
+
+        const STATUS_DOT_COLORS = {
+            'Belum Dimulai': '#53625A',
+            'Dalam Proses': '#002E6A',
+            'Selesai': '#215C46'
+        };
+
+        // Mutable runtime stores populated by loadAndMigrateStore()
+        let SECTIONS = [];
+        let EMPLOYEES = [];
+        let AGENDAS = [];
+        let currentUserId = 'emp-farhan';
+
+        // UI State
+        let currentYear = 2026;
+        let currentMonth = 11; // 0-indexed (11 = December)
+        let selectedDateStr = '2026-12-09';
+        let viewMode = 'month';
+        let activeNavMode = 'kalender'; // 'kalender' | 'agenda-saya' | 'riwayat'
+        let activeModalAgendaId = null;
+        let initialModalStatus = null;
+        let initialModalDocUrl = '';
+
+        const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const DAY_SHORT_MON_FIRST = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+        const MONTH_NAMES_ID = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        // =========================================================================
+        // 2. VERSIONED MOCK STORAGE & SAFE MIGRATION LAYER
+        // =========================================================================
+        function cloneData(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function mapLegacyPicToEmployee(picName, employeesList) {
+            const normalized = String(picName || '').trim().toLowerCase();
+            const found = employeesList.find(e => e.name.toLowerCase() === normalized);
+            return found || employeesList[0];
+        }
+
+        function migrateLegacyAgendaRecord(legacy, idx, employeesList) {
+            const emp = mapLegacyPicToEmployee(legacy.pic || legacy.employeeName, employeesList);
+            const id = legacy.code || (typeof legacy.id === 'string' ? legacy.id : `AG-2026-${String(legacy.id || idx + 1).padStart(3, '0')}`);
+            return {
+                id,
+                sectionId: legacy.sectionId || emp.sectionId,
+                employeeId: legacy.employeeId || emp.id,
+                title: legacy.title || 'Agenda Tanpa Judul',
+                description: legacy.description || '',
+                startDate: legacy.startDate || legacy.start || TODAY_STR,
+                targetEndDate: legacy.targetEndDate || legacy.end || legacy.startDate || legacy.start || TODAY_STR,
+                actualEndDate: legacy.actualEndDate !== undefined ? legacy.actualEndDate : (legacy.actualEnd || null),
+                location: legacy.location || 'Kantor Riset',
+                status: STATUS_STYLES[legacy.status] ? legacy.status : 'Belum Dimulai',
+                documentationUrl: legacy.documentationUrl || null,
+                notes: legacy.notes || '',
+                createdAt: legacy.createdAt || new Date().toISOString(),
+                updatedAt: legacy.updatedAt || '-',
+                history: Array.isArray(legacy.history) ? legacy.history : []
+            };
+        }
+
+        function loadAndMigrateStore() {
+            let loadedFromV2 = false;
+
+            try {
+                const rawV2 = localStorage.getItem(STORAGE_KEY);
+                if (rawV2) {
+                    const parsed = JSON.parse(rawV2);
+                    if (
+                        parsed &&
+                        parsed.schemaVersion === SCHEMA_VERSION &&
+                        Array.isArray(parsed.sections) &&
+                        Array.isArray(parsed.employees) &&
+                        Array.isArray(parsed.agendas)
+                    ) {
+                        SECTIONS = parsed.sections;
+                        EMPLOYEES = parsed.employees;
+                        let needsDocBackfillPersist = false;
+                        AGENDAS = parsed.agendas.map(a => {
+                            if (a.documentationUrl === undefined) {
+                                const defMatch = DEFAULT_AGENDAS.find(d => d.id === a.id);
+                                const backfillUrl = (a.status === 'Selesai' && defMatch && defMatch.documentationUrl)
+                                    ? defMatch.documentationUrl
+                                    : null;
+                                needsDocBackfillPersist = true;
+                                return { ...a, documentationUrl: backfillUrl };
+                            }
+                            return a;
+                        });
+                        if (parsed.currentUserId && EMPLOYEES.some(e => e.id === parsed.currentUserId)) {
+                            currentUserId = parsed.currentUserId;
+                        }
+                        if (needsDocBackfillPersist) {
+                            persistStore();
+                        }
+                        loadedFromV2 = true;
+                    }
+                }
+            } catch (err) {
+                console.warn('[RISET Store] Gagal membaca storage v2, menjaga fallback aman:', err);
+            }
+
+            if (!loadedFromV2) {
+                SECTIONS = cloneData(DEFAULT_SECTIONS);
+                EMPLOYEES = cloneData(DEFAULT_EMPLOYEES);
+                AGENDAS = cloneData(DEFAULT_AGENDAS);
+
+                // Check for legacy storage structures and migrate non-destructively
+                for (const legacyKey of LEGACY_KEYS) {
+                    try {
+                        const rawLegacy = localStorage.getItem(legacyKey);
+                        if (!rawLegacy) continue;
+                        const parsedLegacy = JSON.parse(rawLegacy);
+                        const legacyList = Array.isArray(parsedLegacy)
+                            ? parsedLegacy
+                            : (Array.isArray(parsedLegacy?.activities) ? parsedLegacy.activities : null);
+
+                        if (legacyList && legacyList.length > 0) {
+                            // Preserve backup without silently deleting user data
+                            if (!localStorage.getItem(LEGACY_BACKUP_KEY)) {
+                                localStorage.setItem(LEGACY_BACKUP_KEY, JSON.stringify({
+                                    migratedAt: new Date().toISOString(),
+                                    sourceKey: legacyKey,
+                                    rawData: parsedLegacy
+                                }));
+                            }
+                            const migrated = legacyList.map((item, idx) =>
+                                migrateLegacyAgendaRecord(item, idx, EMPLOYEES)
+                            );
+                            // Merge by id so existing records are preserved safely
+                            const byId = new Map(AGENDAS.map(a => [a.id, a]));
+                            migrated.forEach(item => byId.set(item.id, item));
+                            AGENDAS = Array.from(byId.values());
+                            break;
+                        }
+                    } catch (err) {
+                        console.warn(`[RISET Store] Gagal migrasi legacy key "${legacyKey}":`, err);
+                    }
+                }
+
+                persistStore();
+            }
+
+            // Validate section-employee consistency without deleting any user records
+            validateAllAgendas();
+        }
+
+        function persistStore() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    schemaVersion: SCHEMA_VERSION,
+                    currentUserId,
+                    sections: SECTIONS,
+                    employees: EMPLOYEES,
+                    agendas: AGENDAS
+                }));
+            } catch (err) {
+                console.warn('[RISET Store] Tidak dapat menyimpan ke localStorage:', err);
+            }
+        }
+
+        // =========================================================================
+        // 2B. GOOGLE SPREADSHEET API CLIENT (Apps Script Web App + Mock Fallback)
+        // =========================================================================
+        let activeSyncPromise = null;
+        let serverGoogleFormUrl = '';
+
+        function getBackendConfig() {
+            let saved = {};
+            try {
+                const raw = localStorage.getItem(BACKEND_CONFIG_KEY);
+                if (raw) saved = JSON.parse(raw) || {};
+            } catch (_) {}
+            return {
+                apiBaseUrl: String(saved.apiBaseUrl || APP_CONFIG.API_BASE_URL || '').trim(),
+                googleFormUrl: String(saved.googleFormUrl || serverGoogleFormUrl || APP_CONFIG.GOOGLE_FORM_URL || 'https://docs.google.com/forms/').trim()
+            };
+        }
+
+        function isAppsScriptHost() {
+            return Boolean(typeof google !== 'undefined' && google && google.script && google.script.run);
+        }
+
+        function runAppsScript(fnName, arg) {
+            return new Promise((resolve, reject) => {
+                const runner = google.script.run
+                    .withSuccessHandler((res) => {
+                        if (!res) {
+                            reject(new Error('Respons kosong dari Google Apps Script.'));
+                        } else if (res.ok === false) {
+                            reject(new Error(res.error || 'Permintaan Google Apps Script gagal.'));
+                        } else {
+                            resolve(res);
+                        }
+                    })
+                    .withFailureHandler((err) => {
+                        reject(new Error((err && err.message) ? err.message : String(err || 'Gagal menghubungi Google Apps Script.')));
+                    });
+                if (arg !== undefined) {
+                    runner[fnName](arg);
+                } else {
+                    runner[fnName]();
+                }
+            });
+        }
+
+        function isBackendConfigured() {
+            return isAppsScriptHost() || Boolean(getBackendConfig().apiBaseUrl);
+        }
+
+        function updateBackendStatusUI(stateText, isConnected) {
+            const dot = document.getElementById('backend-status-dot');
+            const label = document.getElementById('backend-status-label');
+            if (!dot || !label) return;
+            if (isConnected) {
+                dot.className = 'w-2 h-2 rounded-full bg-primary shrink-0';
+                label.textContent = stateText || 'Google Sheets Aktif';
+                label.className = 'text-label-md text-primary truncate';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-muted-text shrink-0';
+                label.textContent = stateText || 'Mode Mock Lokal';
+                label.className = 'text-label-md text-muted-text truncate';
+            }
+        }
+
+        async function fetchWithTimeout(url, options = {}) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), APP_CONFIG.REQUEST_TIMEOUT_MS) : null;
+            try {
+                const res = await fetch(url, {
+                    ...options,
+                    signal: controller ? controller.signal : undefined
+                });
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    throw new Error('Respons server bukan JSON valid. Pastikan URL deployment Web App benar & akses dibuka.');
+                }
+                if (!res.ok || data.ok === false) {
+                    throw new Error(data.error || `Permintaan gagal (HTTP ${res.status}).`);
+                }
+                return data;
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
+        async function apiGetBootstrap(overrideUrl) {
+            if (!overrideUrl && isAppsScriptHost()) {
+                return await runAppsScript('apiBootstrap');
+            }
+            const baseUrl = String(overrideUrl || getBackendConfig().apiBaseUrl || '').trim();
+            if (!baseUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            return await fetchWithTimeout(`${baseUrl}${sep}action=bootstrap`, { method: 'GET' });
+        }
+
+        async function apiPostAction(payload, overrideUrl) {
+            if (!overrideUrl && isAppsScriptHost()) {
+                const fnMap = {
+                    updateStatus: 'apiUpdateStatus',
+                    createAgenda: 'apiCreateAgenda',
+                    addSection: 'apiAddSection'
+                };
+                const targetFn = fnMap[payload && payload.action];
+                if (!targetFn) throw new Error(`Action tidak dikenali: ${payload && payload.action}`);
+                return await runAppsScript(targetFn, payload);
+            }
+            const baseUrl = String(overrideUrl || getBackendConfig().apiBaseUrl || '').trim();
+            if (!baseUrl) throw new Error('URL Web App Google Apps Script belum diatur.');
+            // Gunakan text/plain agar browser tidak mengirim CORS preflight OPTIONS ke Google Apps Script
+            return await fetchWithTimeout(baseUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        async function syncFromBackend(showFeedback = false) {
+            if (!isBackendConfigured()) {
+                updateBackendStatusUI('Mode Mock Lokal', false);
+                if (showFeedback) {
+                    refreshAllUI();
+                    showToast('Data lokal diperbarui (Mode Mock Lokal).');
+                }
+                return false;
+            }
+            if (activeSyncPromise) return activeSyncPromise;
+
+            activeSyncPromise = (async () => {
+                const syncIcon = document.getElementById('btn-sync-icon');
+                if (syncIcon) syncIcon.classList.add('animate-spin');
+
+                try {
+                    const data = await apiGetBootstrap();
+                    if (data.googleFormUrl) {
+                        serverGoogleFormUrl = String(data.googleFormUrl).trim();
+                    }
+                    if (Array.isArray(data.sections) && data.sections.length > 0) {
+                        SECTIONS = data.sections;
+                    }
+                    if (Array.isArray(data.employees) && data.employees.length > 0) {
+                        EMPLOYEES = data.employees;
+                        if (data.sessionEmployeeId && EMPLOYEES.some(e => e.id === data.sessionEmployeeId)) {
+                            currentUserId = data.sessionEmployeeId;
+                        } else if (!EMPLOYEES.some(e => e.id === currentUserId)) {
+                            currentUserId = EMPLOYEES[0].id;
+                        }
+                    }
+                    if (Array.isArray(data.agendas)) {
+                        AGENDAS = data.agendas.map(a => ({
+                            ...a,
+                            documentationUrl: a.documentationUrl || null
+                        }));
+                    }
+
+                    validateAllAgendas();
+                    persistStore();
+                    renderActiveUserUI();
+                    renderNavScopeBanner();
+                    refreshAllUI();
+                    updateBackendStatusUI('Google Sheets Aktif', true);
+
+                    if (showFeedback) {
+                        showToast(`Sinkronisasi berhasil (${AGENDAS.length} agenda dari Google Sheets).`);
+                    }
+                    return true;
+                } catch (err) {
+                    console.warn('[RISET Sync] Gagal sinkronisasi Google Sheets:', err);
+                    updateBackendStatusUI('Sheets Offline (Cache)', false);
+                    if (showFeedback) {
+                        showToast(`Gagal sinkronisasi: ${err.message}`);
+                    }
+                    return false;
+                } finally {
+                    activeSyncPromise = null;
+                    if (syncIcon) syncIcon.classList.remove('animate-spin');
+                }
+            })();
+
+            return activeSyncPromise;
+        }
+
+        function openBackendConfigModal() {
+            const cfg = getBackendConfig();
+            const apiInput = document.getElementById('cfg-api-url');
+            apiInput.value = isAppsScriptHost() ? '(Terhubung otomatis via Google Apps Script)' : cfg.apiBaseUrl;
+            apiInput.disabled = isAppsScriptHost();
+            document.getElementById('cfg-form-url').value = cfg.googleFormUrl;
+            const resBox = document.getElementById('cfg-test-result');
+            if (isAppsScriptHost()) {
+                resBox.className = 'p-md rounded-lg border border-soft-green-border bg-soft-green/40 text-body-sm text-on-soft-green';
+                resBox.textContent = 'Aplikasi sedang berjalan langsung di Google Apps Script & terhubung otomatis ke Google Spreadsheet.';
+                resBox.classList.remove('hidden');
+            } else {
+                resBox.classList.add('hidden');
+                resBox.textContent = '';
+            }
+            document.getElementById('backend-config-modal').showModal();
+        }
+
+        async function testBackendConnection() {
+            const resBox = document.getElementById('cfg-test-result');
+            if (isAppsScriptHost()) {
+                resBox.className = 'p-md rounded-lg border border-border bg-surface-subtle text-body-sm text-muted-text';
+                resBox.textContent = 'Menguji koneksi langsung ke Google Spreadsheet...';
+                resBox.classList.remove('hidden');
+                try {
+                    const boot = await apiGetBootstrap();
+                    resBox.className = 'p-md rounded-lg border border-soft-green-border bg-soft-green/40 text-body-sm text-on-soft-green';
+                    resBox.textContent = `Terhubung ke Spreadsheet "${boot.spreadsheetName || 'RISET'}" (${(boot.agendas || []).length} agenda)!`;
+                } catch (err) {
+                    resBox.className = 'p-md rounded-lg border border-error/30 bg-error/10 text-body-sm text-error';
+                    resBox.textContent = `Koneksi gagal: ${err.message}`;
+                }
+                return;
+            }
+            const url = document.getElementById('cfg-api-url').value.trim();
+            if (!url) {
+                resBox.className = 'p-md rounded-lg border border-border bg-surface-subtle text-body-sm text-muted-text';
+                resBox.textContent = 'URL Web App masih kosong — aplikasi akan berjalan dengan Mode Mock Lokal.';
+                resBox.classList.remove('hidden');
+                return;
+            }
+            resBox.className = 'p-md rounded-lg border border-border bg-surface-subtle text-body-sm text-muted-text';
+            resBox.textContent = 'Menguji koneksi ke Google Apps Script...';
+            resBox.classList.remove('hidden');
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const health = await fetchWithTimeout(`${url}${sep}action=health`, { method: 'GET' });
+                resBox.className = 'p-md rounded-lg border border-soft-green-border bg-soft-green/40 text-body-sm text-on-soft-green';
+                resBox.textContent = `Terhubung ke Spreadsheet "${health.spreadsheetName || 'RISET'}"!`;
+            } catch (err) {
+                resBox.className = 'p-md rounded-lg border border-error/30 bg-error/10 text-body-sm text-error';
+                resBox.textContent = `Koneksi gagal: ${err.message}`;
+            }
+        }
+
+        async function saveBackendConfig() {
+            const apiBaseUrl = isAppsScriptHost() ? '' : document.getElementById('cfg-api-url').value.trim();
+            const googleFormUrl = document.getElementById('cfg-form-url').value.trim() || 'https://docs.google.com/forms/';
+            try {
+                localStorage.setItem(BACKEND_CONFIG_KEY, JSON.stringify({ apiBaseUrl, googleFormUrl }));
+            } catch (_) {}
+            document.getElementById('backend-config-modal').close();
+            if (isBackendConfigured()) {
+                await syncFromBackend(true);
+            } else {
+                updateBackendStatusUI('Mode Mock Lokal', false);
+                showToast('Beralih ke Mode Mock Lokal.');
+            }
+        }
+
+        function clearBackendConfig() {
+            try {
+                localStorage.removeItem(BACKEND_CONFIG_KEY);
+            } catch (_) {}
+            document.getElementById('cfg-api-url').value = '';
+            document.getElementById('backend-config-modal').close();
+            updateBackendStatusUI('Mode Mock Lokal', false);
+            showToast('Koneksi Google Sheets dilepas. Menggunakan Mode Mock Lokal.');
+        }
+
+        // =========================================================================
+        // 3. MASTER DATA LOOKUPS, COLOR HELPERS & PERMISSION VALIDATION
+        // =========================================================================
+        function getActiveSections() {
+            return SECTIONS.filter(s => s.isActive);
+        }
+
+        function getSectionById(sectionId) {
+            return SECTIONS.find(s => s.id === sectionId) || {
+                id: sectionId || 'sec-unknown',
+                name: 'Bagian Tidak Diketahui',
+                color: '#3C4A42',
+                backgroundColor: '#F0F3F1',
+                isActive: false
+            };
+        }
+
+        function getEmployeeById(employeeId) {
+            return EMPLOYEES.find(e => e.id === employeeId) || null;
+        }
+
+        function getCurrentUser() {
+            return getEmployeeById(currentUserId) || EMPLOYEES[0];
+        }
+
+        function getInitials(name) {
+            const parts = String(name || 'U').trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function hexToRgba(hex, alpha) {
+            const cleaned = String(hex || '#24332D').replace('#', '').trim();
+            if (!/^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(cleaned)) {
+                return `rgba(36, 51, 45, ${alpha})`;
+            }
+            const full = cleaned.length === 3
+                ? cleaned.split('').map(c => c + c).join('')
+                : cleaned;
+            const r = parseInt(full.slice(0, 2), 16);
+            const g = parseInt(full.slice(2, 4), 16);
+            const b = parseInt(full.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function getSectionSurfaceStyle(section) {
+            const bg = section.backgroundColor || '#F0F3F1';
+            const fg = section.color || '#24332D';
+            const border = hexToRgba(fg, 0.25);
+            return `background-color: ${bg}; color: ${fg}; border-color: ${border};`;
+        }
+
+        // Strict relational validation: agenda.sectionId must match employee.sectionId
+        function isValidAgendaAssignment(agenda) {
+            if (!agenda) return false;
+            const emp = getEmployeeById(agenda.employeeId);
+            const sec = SECTIONS.find(s => s.id === agenda.sectionId);
+            if (!emp || !sec) return false;
+            return emp.sectionId === agenda.sectionId;
+        }
+
+        function validateAllAgendas() {
+            const issues = [];
+            AGENDAS.forEach(agenda => {
+                const emp = getEmployeeById(agenda.employeeId);
+                const sec = SECTIONS.find(s => s.id === agenda.sectionId);
+                if (!emp) {
+                    issues.push(`Agenda ${agenda.id}: employeeId "${agenda.employeeId}" tidak ditemukan di master EMPLOYEES.`);
+                } else if (!sec) {
+                    issues.push(`Agenda ${agenda.id}: sectionId "${agenda.sectionId}" tidak ditemukan di master SECTIONS.`);
+                } else if (emp.sectionId !== agenda.sectionId) {
+                    issues.push(`Agenda ${agenda.id}: sectionId "${agenda.sectionId}" tidak sesuai dengan penugasan pegawai ${emp.id} ("${emp.sectionId}").`);
+                }
+            });
+            if (issues.length > 0) {
+                console.warn('[RISET Validation] Ketidaksesuaian relasi data terdeteksi:', issues);
+            }
+            return issues;
+        }
+
+        // Strict ownership check: ONLY verified employeeId owner with valid section assignment may edit.
+        // Same sectionId alone NEVER grants edit permission.
+        function canEditAgenda(agenda) {
+            const user = getCurrentUser();
+            if (!agenda || !user || !user.isActive) return false;
+            if (agenda.employeeId !== user.id) return false;
+            return isValidAgendaAssignment(agenda);
+        }
+
+        // =========================================================================
+        // 4. DATE & PERIOD HELPERS
+        // =========================================================================
+        function parseDate(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatDateISO(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatFullDateID(str) {
+            const d = parseDate(str);
+            return `${DAY_NAMES_ID[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES_ID[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function formatShortDateID(str) {
+            const d = parseDate(str);
+            return `${d.getDate()} ${MONTH_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function getDurationDays(startStr, endStr) {
+            const s = parseDate(startStr);
+            const e = parseDate(endStr);
+            return Math.max(1, Math.round((e - s) / 86400000) + 1);
+        }
+
+        function getSelectedPeriodRange() {
+            const start = new Date(currentYear, currentMonth, 1);
+            const end = new Date(currentYear, currentMonth + 1, 0);
+            return {
+                startStr: formatDateISO(start),
+                endStr: formatDateISO(end),
+                label: `${MONTH_NAMES_ID[currentMonth]} ${currentYear}`
+            };
+        }
+
+        function getAgendasInSelectedPeriod(list = AGENDAS) {
+            const { startStr, endStr } = getSelectedPeriodRange();
+            return list.filter(a => a.targetEndDate >= startStr && a.startDate <= endStr);
+        }
+
+        function formatNowTimestampID() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const dateLabel = `${now.getDate()} ${MONTH_SHORT_ID[now.getMonth()]} ${now.getFullYear()}`;
+            return {
+                date: dateLabel,
+                time: `${hh}:${mm}`,
+                full: `${dateLabel}, ${hh}:${mm}`,
+                isoDate: formatDateISO(now)
+            };
+        }
+
+        // =========================================================================
+        // 5. FILTERING & DYNAMIC CONTROLS
+        // =========================================================================
+        function renderMonthYearOptions() {
+            const select = document.getElementById('month-year-select');
+            const currentVal = `${currentYear}-${currentMonth}`;
+            const options = [];
+            // Provide a clean 15-month window centered around 2026 + ensure currentYear/currentMonth always present
+            for (let offset = -2; offset <= 12; offset++) {
+                const d = new Date(2026, 9 + offset, 1);
+                options.push({ y: d.getFullYear(), m: d.getMonth() });
+            }
+            if (!options.some(o => o.y === currentYear && o.m === currentMonth)) {
+                options.push({ y: currentYear, m: currentMonth });
+                options.sort((a, b) => (a.y - b.y) || (a.m - b.m));
+            }
+
+            select.innerHTML = options.map(o => {
+                const val = `${o.y}-${o.m}`;
+                return `<option value="${val}" ${val === currentVal ? 'selected' : ''}>${MONTH_NAMES_ID[o.m]} ${o.y}</option>`;
+            }).join('');
+            select.value = currentVal;
+        }
+
+        function renderSectionFilterOptions() {
+            const select = document.getElementById('filter-section');
+            const prevValue = select.value || 'all';
+            const activeSections = getActiveSections();
+
+            select.innerHTML = [
+                `<option value="all">Semua Bagian</option>`,
+                ...activeSections.map(sec =>
+                    `<option value="${escapeHTML(sec.id)}">${escapeHTML(sec.name)}</option>`
+                )
+            ].join('');
+
+            if (prevValue === 'all' || activeSections.some(s => s.id === prevValue)) {
+                select.value = prevValue;
+            } else {
+                select.value = 'all';
+            }
+        }
+
+        function getFilteredAgendas() {
+            const sectionFilter = document.getElementById('filter-section').value;
+            const statusFilter = document.getElementById('filter-status').value;
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const user = getCurrentUser();
+
+            return AGENDAS.filter(agenda => {
+                if (activeNavMode === 'agenda-saya' && agenda.employeeId !== user.id) return false;
+                if (activeNavMode === 'riwayat' && agenda.status !== 'Selesai') return false;
+                if (sectionFilter !== 'all' && agenda.sectionId !== sectionFilter) return false;
+                if (statusFilter !== 'all' && agenda.status !== statusFilter) return false;
+                if (query) {
+                    const sec = getSectionById(agenda.sectionId);
+                    const matchTitle = agenda.title.toLowerCase().includes(query);
+                    const matchSection = sec.name.toLowerCase().includes(query);
+                    const matchId = agenda.id.toLowerCase().includes(query);
+                    const matchLoc = (agenda.location || '').toLowerCase().includes(query);
+                    if (!matchTitle && !matchSection && !matchId && !matchLoc) return false;
+                }
+                return true;
+            });
+        }
+
+        function getAgendasForDate(dateStr, list = getFilteredAgendas()) {
+            return list.filter(a => dateStr >= a.startDate && dateStr <= a.targetEndDate);
+        }
+
+        // =========================================================================
+        // 6. USER PROFILE & NAV COUNT
+        // =========================================================================
+        function renderActiveUserUI() {
+            const user = getCurrentUser();
+            const section = getSectionById(user.sectionId);
+            const initials = getInitials(user.name);
+            const surfaceStyle = getSectionSurfaceStyle(section);
+
+            document.getElementById('sidebar-user-initials').textContent = initials;
+            document.getElementById('sidebar-user-name').textContent = user.name;
+            document.getElementById('sidebar-user-section').textContent = section.name;
+            document.getElementById('sidebar-user-avatar').setAttribute('style', surfaceStyle);
+
+            document.getElementById('header-user-initials').textContent = initials;
+            document.getElementById('header-user-name').textContent = user.name;
+            document.getElementById('header-user-status').textContent = `${section.name} • Login aktif`;
+            document.getElementById('header-user-avatar').setAttribute('style', surfaceStyle);
+        }
+
+        function updateNavCount() {
+            const user = getCurrentUser();
+            const myActiveCount = AGENDAS.filter(a => a.employeeId === user.id && a.status !== 'Selesai').length;
+            document.getElementById('nav-my-count').textContent = myActiveCount;
+        }
+
+        function renderNavScopeBanner() {
+            const banner = document.getElementById('nav-scope-banner');
+            const textEl = document.getElementById('nav-scope-text');
+            const user = getCurrentUser();
+
+            if (activeNavMode === 'agenda-saya') {
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+                textEl.textContent = `Menampilkan Agenda Saya (${user.name}). Hanya agenda yang menjadi tanggung jawab Anda yang ditampilkan.`;
+            } else if (activeNavMode === 'riwayat') {
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+                textEl.textContent = 'Menampilkan Riwayat Kegiatan dengan status Selesai.';
+            } else {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+        }
+
+        // =========================================================================
+        // 7. CALENDAR RENDERING (Month, Week, Day — Section-Based, NO PIC Names)
+        // =========================================================================
+        function renderDoneCheckIconHTML(sizeClass = 'w-3.5 h-3.5') {
+            return `<svg data-status-done-icon="true" class="${sizeClass} shrink-0" viewBox="0 0 20 20" fill="none" aria-label="Status: Selesai" role="img"><circle cx="10" cy="10" r="9" fill="#215C46"></circle><path d="M6.2 10.2L8.8 12.8L13.8 7.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
+        }
+
+        function renderStatusIndicatorHTML(status) {
+            if (status === 'Selesai') {
+                return renderDoneCheckIconHTML('w-3.5 h-3.5');
+            }
+            const dotColor = STATUS_DOT_COLORS[status] || STATUS_DOT_COLORS['Belum Dimulai'];
+            return `<span class="w-2 h-2 rounded-full shrink-0 inline-block" style="background-color: ${dotColor};" aria-label="Status: ${escapeHTML(status)}"></span>`;
+        }
+
+        function refreshIcons() {
+            if (typeof lucide !== 'undefined' && lucide && typeof lucide.createIcons === 'function') {
+                try { lucide.createIcons(); } catch (_) {}
+            }
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-container');
+            const period = getSelectedPeriodRange();
+            container.setAttribute('aria-label', `Kalender ${period.label}`);
+            const filtered = getFilteredAgendas();
+
+            if (viewMode === 'month') {
+                renderMonthView(container, filtered);
+            } else if (viewMode === 'week') {
+                renderWeekView(container, filtered);
+            } else {
+                renderDayView(container, filtered);
+            }
+            refreshIcons();
+        }
+
+        function renderMonthView(container, filtered) {
+            const firstOfMonth = new Date(currentYear, currentMonth, 1);
+            const lastOfMonth = new Date(currentYear, currentMonth + 1, 0);
+
+            const startDayOffset = (firstOfMonth.getDay() + 6) % 7;
+            const gridStart = new Date(currentYear, currentMonth, 1 - startDayOffset);
+
+            const totalDaysInMonth = lastOfMonth.getDate();
+            const totalCells = Math.ceil((startDayOffset + totalDaysInMonth) / 7) * 7;
+            const numWeeks = totalCells / 7;
+
+            let html = `<div class="min-w-[820px] flex-1 flex flex-col">`;
+            html += `
+                <div class="grid grid-cols-7 border-b border-border bg-surface-subtle">
+                    ${DAY_SHORT_MON_FIRST.map((day, idx) => `
+                        <div class="px-md py-sm text-center border-r last:border-r-0 border-border ${idx >= 5 ? 'text-muted-text' : 'text-on-surface'}">
+                            <span data-design-text-token="label-sm" class="text-label-sm uppercase tracking-wide">${day}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="flex-1 flex flex-col divide-y divide-border">
+            `;
+
+            for (let w = 0; w < numWeeks; w++) {
+                const weekDates = [];
+                for (let d = 0; d < 7; d++) {
+                    const cellDate = new Date(gridStart);
+                    cellDate.setDate(gridStart.getDate() + w * 7 + d);
+                    weekDates.push(cellDate);
+                }
+                const weekStartStr = formatDateISO(weekDates[0]);
+                const weekEndStr = formatDateISO(weekDates[6]);
+
+                const weekAgendas = filtered
+                    .filter(a => a.targetEndDate >= weekStartStr && a.startDate <= weekEndStr)
+                    .sort((a, b) => a.startDate.localeCompare(b.startDate) || getDurationDays(b.startDate, b.targetEndDate) - getDurationDays(a.startDate, a.targetEndDate));
+
+                const MAX_VISIBLE_LANES = 2;
+                const lanes = [];
+                const overflowByDay = [0, 0, 0, 0, 0, 0, 0];
+
+                weekAgendas.forEach(agenda => {
+                    const segStart = agenda.startDate < weekStartStr ? weekStartStr : agenda.startDate;
+                    const segEnd = agenda.targetEndDate > weekEndStr ? weekEndStr : agenda.targetEndDate;
+                    const startCol = Math.round((parseDate(segStart) - weekDates[0]) / 86400000);
+                    const endCol = Math.round((parseDate(segEnd) - weekDates[0]) / 86400000);
+
+                    let placed = false;
+                    for (let l = 0; l < lanes.length; l++) {
+                        const conflict = lanes[l].some(item => !(endCol < item.startCol || startCol > item.endCol));
+                        if (!conflict) {
+                            lanes[l].push({ agenda, startCol, endCol });
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) {
+                        lanes.push([{ agenda, startCol, endCol }]);
+                    }
+                });
+
+                const visibleLanes = lanes.slice(0, MAX_VISIBLE_LANES);
+                if (lanes.length > MAX_VISIBLE_LANES) {
+                    for (let l = MAX_VISIBLE_LANES; l < lanes.length; l++) {
+                        lanes[l].forEach(item => {
+                            for (let c = item.startCol; c <= item.endCol; c++) {
+                                overflowByDay[c]++;
+                            }
+                        });
+                    }
+                }
+
+                html += `<div class="relative min-h-[154px] flex-1 flex flex-col">`;
+
+                // Background 7-column day cells
+                html += `<div class="grid grid-cols-7 flex-1 divide-x divide-border">`;
+                weekDates.forEach((dateObj, colIdx) => {
+                    const iso = formatDateISO(dateObj);
+                    const isCurrentMonth = dateObj.getMonth() === currentMonth;
+                    const isWeekend = colIdx >= 5;
+                    const isToday = iso === TODAY_STR;
+                    const isSelected = iso === selectedDateStr;
+
+                    let cellBg = isWeekend ? 'bg-weekend-bg' : 'bg-surface';
+                    if (isSelected) cellBg = 'bg-soft-green/35';
+
+                    html += `
+                        <button
+                            type="button"
+                            onclick="selectDate('${iso}')"
+                            aria-label="${formatFullDateID(iso)}"
+                            aria-pressed="${isSelected}"
+                            class="${cellBg} text-left p-sm flex flex-col justify-between hover:bg-surface-hover/50 transition-colors duration-state-change relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${isSelected ? 'ring-2 ring-inset ring-primary' : ''}"
+                        >
+                            <div class="flex items-center justify-between w-full gap-xs">
+                                <span data-design-text-token="label-lg" class="inline-flex items-center justify-center w-7 h-7 rounded-full tabular-nums text-label-lg shrink-0 ${isToday
+                                    ? 'bg-primary text-on-primary'
+                                    : isSelected
+                                        ? 'bg-soft-green text-on-soft-green'
+                                        : isCurrentMonth
+                                            ? 'text-on-surface'
+                                            : 'text-muted-text'
+                                }">
+                                    ${dateObj.getDate()}
+                                </span>
+                                ${isToday ? '<span data-design-text-token="label-md" class="text-label-md text-primary whitespace-nowrap">Hari Ini</span>' : ''}
+                            </div>
+                            ${overflowByDay[colIdx] > 0 ? `
+                                <div class="mt-auto pt-xs">
+                                    <span onclick="event.stopPropagation(); openDateDayView('${iso}')" data-design-text-token="label-md" class="text-label-md text-primary whitespace-nowrap hover:underline">+${overflowByDay[colIdx]} agenda lainnya</span>
+                                </div>
+                            ` : ''}
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+
+                // Multi-day Continuous Event Bars Layer (Section Name + Activity Title + Status Indicator; NO PIC Name)
+                if (visibleLanes.length > 0) {
+                    html += `<div class="absolute inset-x-0 top-10 px-xs flex flex-col gap-xs pointer-events-none">`;
+                    visibleLanes.forEach(lane => {
+                        html += `<div class="grid grid-cols-7 gap-x-xs">`;
+                        lane.forEach(item => {
+                            const { agenda, startCol, endCol } = item;
+                            const span = endCol - startCol + 1;
+                            const sec = getSectionById(agenda.sectionId);
+                            const startsBefore = agenda.startDate < weekStartStr;
+                            const endsAfter = agenda.targetEndDate > weekEndStr;
+
+                            const radiusClass = `${startsBefore ? 'rounded-l-none' : 'rounded-l-sm'} ${endsAfter ? 'rounded-r-none' : 'rounded-r-sm'}`;
+                            const barStyle = `${getSectionSurfaceStyle(sec)} grid-column: ${startCol + 1} / span ${span};`;
+
+                            html += `
+                                <button
+                                    type="button"
+                                    data-agenda-event="${escapeHTML(agenda.id)}"
+                                    data-agenda-status="${escapeHTML(agenda.status)}"
+                                    onclick="event.stopPropagation(); openActivityModal('${escapeHTML(agenda.id)}')"
+                                    style="${barStyle}"
+                                    title="${escapeHTML(sec.name)} — ${escapeHTML(agenda.title)} (${escapeHTML(agenda.status)})"
+                                    class="pointer-events-auto event-bar-hover min-h-[40px] px-sm py-1 ${radiusClass} border flex items-center justify-between gap-xs text-left overflow-hidden transition-all duration-state-change shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                >
+                                    <span class="flex flex-col justify-center min-w-0 flex-1">
+                                        <span class="flex items-center gap-1 min-w-0 leading-tight">
+                                            ${agenda.status === 'Selesai' ? '' : renderStatusIndicatorHTML(agenda.status)}
+                                            <span class="text-[11px] font-semibold truncate opacity-90">${escapeHTML(sec.name)}</span>
+                                        </span>
+                                        <span class="text-[12px] font-medium truncate leading-tight">${escapeHTML(agenda.title)}</span>
+                                    </span>
+                                    ${agenda.status === 'Selesai' ? renderDoneCheckIconHTML('w-4 h-4') : ''}
+                                </button>
+                            `;
+                        });
+                        html += `</div>`;
+                    });
+                    html += `</div>`;
+                }
+
+                html += `</div>`;
+            }
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        function renderWeekView(container, filtered) {
+            const sel = parseDate(selectedDateStr);
+            const offset = (sel.getDay() + 6) % 7;
+            const monday = new Date(sel);
+            monday.setDate(sel.getDate() - offset);
+
+            const weekDates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                weekDates.push(d);
+            }
+
+            let html = `<div class="min-w-[820px] flex-1 flex flex-col">`;
+            html += `
+                <div class="grid grid-cols-7 border-b border-border bg-surface-subtle">
+                    ${weekDates.map((d, idx) => {
+                        const iso = formatDateISO(d);
+                        const isSelected = iso === selectedDateStr;
+                        return `
+                            <button type="button" onclick="selectDate('${iso}')" class="p-md text-center border-r last:border-r-0 border-border ${isSelected ? 'bg-soft-green/50' : ''} hover:bg-surface-hover/50">
+                                <span class="block text-label-md text-muted-text">${DAY_SHORT_MON_FIRST[idx]}</span>
+                                <span class="inline-flex items-center justify-center w-7 h-7 mt-xs rounded-full text-title-sm tabular-nums ${isSelected ? 'bg-primary text-on-primary' : 'text-on-surface'}">${d.getDate()}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+                <div class="flex-1 grid grid-cols-7 divide-x divide-border min-h-[420px]">
+                    ${weekDates.map((d, idx) => {
+                        const iso = formatDateISO(d);
+                        const dayAgendas = getAgendasForDate(iso, filtered);
+                        const isWeekend = idx >= 5;
+                        return `
+                            <div onclick="selectDate('${iso}')" class="p-sm flex flex-col gap-sm cursor-pointer ${isWeekend ? 'bg-weekend-bg' : 'bg-surface'}">
+                                ${dayAgendas.length === 0
+                                    ? `<span class="text-label-md text-muted-text/70 italic p-xs">Kosong</span>`
+                                    : dayAgendas.map(agenda => {
+                                        const sec = getSectionById(agenda.sectionId);
+                                        return `
+                                            <button
+                                                type="button"
+                                                data-agenda-event="${escapeHTML(agenda.id)}"
+                                                data-agenda-status="${escapeHTML(agenda.status)}"
+                                                onclick="event.stopPropagation(); openActivityModal('${escapeHTML(agenda.id)}')"
+                                                style="${getSectionSurfaceStyle(sec)}"
+                                                title="${escapeHTML(sec.name)} — ${escapeHTML(agenda.title)} (${escapeHTML(agenda.status)})"
+                                                class="event-bar-hover p-sm rounded-sm border text-left flex flex-col gap-xs"
+                                            >
+                                                <span class="text-[11px] font-semibold flex items-center justify-between gap-xs">
+                                                    <span class="flex items-center gap-xs min-w-0">
+                                                        ${agenda.status === 'Selesai' ? '' : renderStatusIndicatorHTML(agenda.status)}
+                                                        <span class="truncate">${escapeHTML(sec.name)}</span>
+                                                    </span>
+                                                    ${agenda.status === 'Selesai' ? renderDoneCheckIconHTML('w-4 h-4') : ''}
+                                                </span>
+                                                <span class="text-label-md font-medium line-clamp-2">${escapeHTML(agenda.title)}</span>
+                                                <span class="text-[11px] opacity-80 tabular-nums">${formatShortDateID(agenda.startDate)} – ${formatShortDateID(agenda.targetEndDate)}</span>
+                                            </button>
+                                        `;
+                                    }).join('')
+                                }
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>`;
+            container.innerHTML = html;
+        }
+
+        function renderDayView(container, filtered) {
+            const dayAgendas = getAgendasForDate(selectedDateStr, filtered);
+            let html = `
+                <div class="p-xl border-b border-border bg-surface-subtle flex items-center justify-between">
+                    <div>
+                        <h3 class="font-headline text-headline-md text-on-surface">${formatFullDateID(selectedDateStr)}</h3>
+                        <p class="text-body-sm text-muted-text">${dayAgendas.length} agenda kegiatan</p>
+                    </div>
+                    <div class="flex items-center gap-sm">
+                        <button type="button" onclick="shiftSelectedDay(-1)" aria-label="Hari sebelumnya" class="p-sm rounded border border-border bg-surface hover:bg-surface-subtle"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="shiftSelectedDay(1)" aria-label="Hari berikutnya" class="p-sm rounded border border-border bg-surface hover:bg-surface-subtle"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+                <div class="p-xl flex flex-col gap-md flex-1">
+                    ${dayAgendas.length === 0
+                        ? `<div class="py-3xl text-center text-muted-text">Tidak ada agenda kegiatan pada tanggal ini.</div>`
+                        : dayAgendas.map(agenda => {
+                            const sec = getSectionById(agenda.sectionId);
+                            const duration = getDurationDays(agenda.startDate, agenda.targetEndDate);
+                            return `
+                                <button
+                                    type="button"
+                                    data-agenda-event="${escapeHTML(agenda.id)}"
+                                    onclick="openActivityModal('${escapeHTML(agenda.id)}')"
+                                    class="w-full p-lg rounded-lg border border-border bg-surface hover:bg-surface-subtle text-left flex items-center justify-between gap-md transition-colors duration-state-change"
+                                >
+                                    <div class="flex flex-col gap-xs min-w-0">
+                                        <span class="inline-flex items-center gap-xs w-fit px-sm py-0.5 rounded-full border text-label-sm" style="${getSectionSurfaceStyle(sec)}">
+                                            ${escapeHTML(sec.name)}
+                                        </span>
+                                        <p class="text-title-sm text-on-surface truncate">${escapeHTML(agenda.title)}</p>
+                                        <p class="text-body-sm text-muted-text tabular-nums">${formatShortDateID(agenda.startDate)} – ${formatShortDateID(agenda.targetEndDate)} • ${duration} hari</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-xs px-md py-xs rounded-full text-label-sm shrink-0 ${STATUS_STYLES[agenda.status]}">
+                                        ${agenda.status === 'Selesai' ? renderDoneCheckIconHTML('w-3.5 h-3.5') : ''}
+                                        <span>${escapeHTML(agenda.status)}</span>
+                                    </span>
+                                </button>
+                            `;
+                        }).join('')
+                    }
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        // =========================================================================
+        // 8. DETAIL AGENDA MODAL (PIC Name Shown ONLY Here + Verified Ownership Control)
+        // =========================================================================
+        function normalizeAndValidateDocUrl(raw) {
+            const trimmed = String(raw || '').trim();
+            if (!trimmed) return { valid: true, url: null, error: '' };
+            // Tolak skema non-http(s) seperti javascript:, data:, file:, dll.
+            if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+                return { valid: false, url: null, error: 'Gunakan tautan http:// atau https:// yang valid.' };
+            }
+            const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+            try {
+                const parsed = new URL(candidate);
+                if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                    return { valid: false, url: null, error: 'Gunakan tautan http:// atau https:// yang valid.' };
+                }
+                if (!parsed.hostname || /\s/.test(trimmed) || (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost')) {
+                    return { valid: false, url: null, error: 'Format tautan tidak valid (contoh: https://drive.google.com/...).' };
+                }
+                return { valid: true, url: parsed.href, error: '' };
+            } catch {
+                return { valid: false, url: null, error: 'Format tautan tidak valid (contoh: https://drive.google.com/...).' };
+            }
+        }
+
+        function openActivityModal(agendaId) {
+            const agenda = AGENDAS.find(a => a.id === agendaId);
+            if (!agenda) return;
+
+            activeModalAgendaId = agenda.id;
+            initialModalStatus = agenda.status;
+            initialModalDocUrl = agenda.documentationUrl || '';
+
+            const sec = getSectionById(agenda.sectionId);
+            const emp = getEmployeeById(agenda.employeeId);
+            const isOwner = canEditAgenda(agenda);
+            const duration = getDurationDays(agenda.startDate, agenda.targetEndDate);
+            const picName = emp ? emp.name : 'PIC Tidak Terdaftar';
+            const picInitials = getInitials(picName);
+
+            document.getElementById('modal-code').textContent = agenda.id;
+
+            const sectionPill = document.getElementById('modal-section-pill');
+            sectionPill.textContent = sec.name;
+            sectionPill.setAttribute('style', getSectionSurfaceStyle(sec));
+
+            const statusBadge = document.getElementById('modal-status-badge');
+            statusBadge.className = `text-label-sm px-sm py-xs rounded-full ${STATUS_STYLES[agenda.status] || STATUS_STYLES['Belum Dimulai']}`;
+            statusBadge.textContent = agenda.status;
+
+            const ownerPill = document.getElementById('modal-owner-pill');
+            if (isOwner) {
+                ownerPill.classList.remove('hidden');
+            } else {
+                ownerPill.classList.add('hidden');
+            }
+
+            document.getElementById('modal-title').textContent = agenda.title;
+
+            const picAvatar = document.getElementById('modal-pic-avatar');
+            picAvatar.setAttribute('style', getSectionSurfaceStyle(sec));
+            picAvatar.textContent = picInitials;
+
+            document.getElementById('modal-pic-name').textContent = `${picName}${isOwner ? ' (Anda)' : ''}`;
+            document.getElementById('modal-department').textContent = `Bagian ${sec.name} • Departemen Riset`;
+            document.getElementById('modal-location').innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-muted-text"></i><span>${escapeHTML(agenda.location || 'Kantor Riset')}</span>`;
+
+            document.getElementById('modal-start').textContent = formatShortDateID(agenda.startDate);
+            document.getElementById('modal-end').textContent = formatShortDateID(agenda.targetEndDate);
+            document.getElementById('modal-duration').textContent = `${duration} hari`;
+            document.getElementById('modal-description').textContent = agenda.description || 'Tidak ada deskripsi kegiatan.';
+            document.getElementById('modal-notes').textContent = agenda.notes || 'Tidak ada catatan.';
+            document.getElementById('modal-updated').textContent = `Terakhir Diperbarui: ${agenda.updatedAt || '-'}`;
+
+            const actualEl = document.getElementById('modal-actual');
+            if (agenda.actualEndDate) {
+                actualEl.textContent = formatShortDateID(agenda.actualEndDate);
+                actualEl.className = 'text-title-sm text-primary tabular-nums';
+            } else {
+                actualEl.textContent = 'Belum selesai';
+                actualEl.className = 'text-body-sm text-muted-text';
+            }
+
+            // Documentation link display (visible to ALL users as proof of completion)
+            const docWrap = document.getElementById('modal-doc-link-wrap');
+            const docCard = document.getElementById('modal-doc-link-card');
+            const docEmpty = document.getElementById('modal-doc-link-empty');
+            const docLink = document.getElementById('modal-doc-link');
+            const docLinkText = document.getElementById('modal-doc-link-text');
+            const validatedSavedDoc = normalizeAndValidateDocUrl(agenda.documentationUrl);
+            if (validatedSavedDoc.valid && validatedSavedDoc.url) {
+                docLink.setAttribute('href', validatedSavedDoc.url);
+                docLinkText.textContent = validatedSavedDoc.url;
+                docCard.classList.remove('hidden');
+                docCard.classList.add('flex');
+                docEmpty.classList.add('hidden');
+                docWrap.classList.remove('hidden');
+            } else if (agenda.status === 'Selesai') {
+                docLink.setAttribute('href', '#');
+                docLinkText.textContent = '';
+                docCard.classList.add('hidden');
+                docCard.classList.remove('flex');
+                docEmpty.classList.remove('hidden');
+                docWrap.classList.remove('hidden');
+            } else {
+                docLink.setAttribute('href', '#');
+                docLinkText.textContent = '';
+                docCard.classList.add('hidden');
+                docCard.classList.remove('flex');
+                docEmpty.classList.add('hidden');
+                docWrap.classList.add('hidden');
+            }
+
+            const ownershipArea = document.getElementById('modal-ownership-area');
+            const footer = document.getElementById('modal-footer');
+
+            if (isOwner) {
+                const showDocInput = agenda.status === 'Selesai';
+                ownershipArea.classList.remove('hidden');
+                ownershipArea.innerHTML = `
+                    <div class="p-lg rounded-lg border border-border bg-surface flex flex-col gap-md">
+                        <div class="flex flex-col gap-xs">
+                            <label for="modal-status-select" data-design-text-token="label-lg" class="text-label-lg text-on-surface">Perbarui Status Agenda</label>
+                            <select id="modal-status-select" onchange="onModalFormChange()" class="w-full rounded border border-border bg-surface text-body-md text-on-surface px-md py-sm focus:border-primary focus:ring-primary">
+                                <option value="Belum Dimulai" ${agenda.status === 'Belum Dimulai' ? 'selected' : ''}>Belum Dimulai</option>
+                                <option value="Dalam Proses" ${agenda.status === 'Dalam Proses' ? 'selected' : ''}>Dalam Proses</option>
+                                <option value="Selesai" ${agenda.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                            </select>
+                        </div>
+                        <div id="modal-doc-input-wrap" class="${showDocInput ? 'flex' : 'hidden'} flex-col gap-xs pt-sm border-t border-border">
+                            <label for="modal-doc-url" data-design-text-token="label-lg" class="text-label-lg text-on-surface">Link Dokumentasi Penyelesaian</label>
+                            <div class="relative">
+                                <i data-lucide="link-2" class="w-4 h-4 text-muted-text absolute left-md top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input id="modal-doc-url" type="url" value="${escapeHTML(agenda.documentationUrl || '')}"
+                                    placeholder="https://drive.google.com/..."
+                                    oninput="onModalFormChange()"
+                                    class="w-full pl-3xl pr-md py-sm rounded border border-border bg-surface text-body-sm text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary">
+                            </div>
+                            <p data-design-text-token="label-md" class="text-label-md text-muted-text">Tautan bukti atau dokumentasi hasil pekerjaan yang telah selesai (Google Drive, Docs, PDF, dll.).</p>
+                            <p id="modal-doc-error" data-design-text-token="label-md" class="hidden text-label-md text-error"></p>
+                        </div>
+                    </div>
+                `;
+                footer.innerHTML = `
+                    <button type="button" onclick="attemptCloseActivityModal()" class="px-lg py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                        <span data-design-text-token="label-lg" class="text-label-lg">Batal</span>
+                    </button>
+                    <button id="modal-save-btn" type="button" disabled onclick="saveModalStatus()" class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover disabled:bg-surface-subtle disabled:text-muted-text disabled:border disabled:border-border disabled:cursor-not-allowed transition-colors duration-state-change">
+                        <span data-design-text-token="label-lg" class="text-label-lg">Simpan Perubahan</span>
+                    </button>
+                `;
+            } else {
+                ownershipArea.innerHTML = '';
+                ownershipArea.classList.add('hidden');
+                footer.innerHTML = `
+                    <button type="button" onclick="closeActivityModal()" class="px-lg py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                        <span data-design-text-token="label-lg" class="text-label-lg">Tutup</span>
+                    </button>
+                `;
+            }
+
+            refreshIcons();
+            document.getElementById('activity-modal').showModal();
+        }
+
+        function copyModalDocLink() {
+            if (!activeModalAgendaId) return;
+            const agenda = AGENDAS.find(a => a.id === activeModalAgendaId);
+            const check = normalizeAndValidateDocUrl(agenda?.documentationUrl);
+            if (!check.valid || !check.url) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(check.url)
+                    .then(() => showToast('Link dokumentasi berhasil disalin.'))
+                    .catch(() => showToast('Link dokumentasi siap dibuka.'));
+            } else {
+                showToast('Link dokumentasi: ' + check.url);
+            }
+        }
+
+        function hasUnsavedModalChanges() {
+            const selectEl = document.getElementById('modal-status-select');
+            if (!selectEl) return false;
+            if (selectEl.value !== initialModalStatus) return true;
+            const docInput = document.getElementById('modal-doc-url');
+            if (selectEl.value === 'Selesai' && docInput) {
+                return docInput.value.trim() !== initialModalDocUrl.trim();
+            }
+            return false;
+        }
+
+        function onModalFormChange() {
+            const selectEl = document.getElementById('modal-status-select');
+            const docWrap = document.getElementById('modal-doc-input-wrap');
+            const docInput = document.getElementById('modal-doc-url');
+            const docError = document.getElementById('modal-doc-error');
+            const saveBtn = document.getElementById('modal-save-btn');
+            if (!selectEl || !saveBtn) return;
+
+            const isDone = selectEl.value === 'Selesai';
+            if (docWrap) {
+                if (isDone) {
+                    docWrap.classList.remove('hidden');
+                    docWrap.classList.add('flex');
+                } else {
+                    docWrap.classList.add('hidden');
+                    docWrap.classList.remove('flex');
+                }
+            }
+
+            let urlValid = true;
+            if (isDone && docInput && docError) {
+                const check = normalizeAndValidateDocUrl(docInput.value);
+                urlValid = check.valid;
+                if (!check.valid) {
+                    docError.textContent = check.error;
+                    docError.classList.remove('hidden');
+                } else {
+                    docError.textContent = '';
+                    docError.classList.add('hidden');
+                }
+            } else if (docError) {
+                docError.textContent = '';
+                docError.classList.add('hidden');
+            }
+
+            saveBtn.disabled = !(hasUnsavedModalChanges() && urlValid);
+        }
+
+        function onModalStatusChange() {
+            onModalFormChange();
+        }
+
+        function attemptCloseActivityModal() {
+            if (hasUnsavedModalChanges()) {
+                document.getElementById('discard-modal').showModal();
+                return;
+            }
+            closeActivityModal();
+        }
+
+        function confirmDiscardChanges() {
+            document.getElementById('discard-modal').close();
+            closeActivityModal();
+        }
+
+        function closeActivityModal() {
+            const dialog = document.getElementById('activity-modal');
+            if (dialog.open) dialog.close();
+            activeModalAgendaId = null;
+            initialModalStatus = null;
+            initialModalDocUrl = '';
+        }
+
+        async function saveModalStatus() {
+            if (!activeModalAgendaId) return;
+            const agenda = AGENDAS.find(a => a.id === activeModalAgendaId);
+            if (!canEditAgenda(agenda)) {
+                showToast('Anda tidak memiliki izin untuk mengubah agenda ini.');
+                return;
+            }
+
+            const selectEl = document.getElementById('modal-status-select');
+            if (!selectEl) return;
+            const newStatus = selectEl.value;
+            const docInput = document.getElementById('modal-doc-url');
+            const docError = document.getElementById('modal-doc-error');
+            const saveBtn = document.getElementById('modal-save-btn');
+
+            let normalizedDocUrl = null;
+            if (newStatus === 'Selesai' && docInput) {
+                const check = normalizeAndValidateDocUrl(docInput.value);
+                if (!check.valid) {
+                    if (docError) {
+                        docError.textContent = check.error;
+                        docError.classList.remove('hidden');
+                    }
+                    return;
+                }
+                normalizedDocUrl = check.url;
+            }
+
+            const user = getCurrentUser();
+
+            // Jika Google Sheets API aktif, kirim pembaruan langsung ke Google Spreadsheet
+            if (isBackendConfigured()) {
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = '<span data-design-text-token="label-lg" class="text-label-lg">Menyimpan...</span>';
+                }
+                try {
+                    const res = await apiPostAction({
+                        action: 'updateStatus',
+                        agendaId: agenda.id,
+                        actorEmployeeId: user.id,
+                        actorEmail: user.email,
+                        status: newStatus,
+                        documentationUrl: normalizedDocUrl || ''
+                    });
+                    if (res.agenda) {
+                        const idx = AGENDAS.findIndex(a => a.id === agenda.id);
+                        if (idx !== -1) AGENDAS[idx] = res.agenda;
+                    }
+                    if (newStatus === 'Selesai') {
+                        const statusFilterEl = document.getElementById('filter-status');
+                        if (statusFilterEl && statusFilterEl.value !== 'all' && statusFilterEl.value !== 'Selesai') {
+                            statusFilterEl.value = 'all';
+                        }
+                    }
+                    persistStore();
+                    closeActivityModal();
+                    refreshAllUI();
+                    showToast(newStatus === 'Selesai' && normalizedDocUrl
+                        ? 'Status Selesai & link dokumentasi tersimpan di Google Sheets.'
+                        : 'Status agenda berhasil disimpan ke Google Sheets.');
+                    return;
+                } catch (err) {
+                    if (saveBtn) {
+                        saveBtn.disabled = false;
+                        saveBtn.innerHTML = '<span data-design-text-token="label-lg" class="text-label-lg">Simpan Perubahan</span>';
+                    }
+                    showToast(`Gagal menyimpan ke Google Sheets: ${err.message}`);
+                    return;
+                }
+            }
+
+            // Fallback Mode Mock Lokal
+            const ts = formatNowTimestampID();
+            const statusChanged = agenda.status !== newStatus;
+
+            agenda.status = newStatus;
+            agenda.updatedAt = ts.full;
+            if (newStatus === 'Selesai') {
+                agenda.actualEndDate = agenda.actualEndDate || ts.isoDate;
+                agenda.documentationUrl = normalizedDocUrl;
+            } else {
+                agenda.actualEndDate = null;
+                agenda.documentationUrl = null;
+            }
+
+            agenda.history = Array.isArray(agenda.history) ? agenda.history : [];
+            if (statusChanged) {
+                agenda.history.push({
+                    date: ts.date,
+                    time: ts.time,
+                    by: user.name,
+                    action: newStatus === 'Selesai'
+                        ? (normalizedDocUrl ? 'Agenda diselesaikan dengan link dokumentasi' : 'Agenda diselesaikan')
+                        : `Status diperbarui menjadi ${newStatus}`
+                });
+            } else if (newStatus === 'Selesai') {
+                agenda.history.push({
+                    date: ts.date,
+                    time: ts.time,
+                    by: user.name,
+                    action: normalizedDocUrl ? 'Link dokumentasi penyelesaian diperbarui' : 'Link dokumentasi dihapus'
+                });
+            }
+
+            // Pastikan agenda yang baru diubah menjadi Selesai tetap terlihat di kalender
+            if (newStatus === 'Selesai') {
+                const statusFilterEl = document.getElementById('filter-status');
+                if (statusFilterEl && statusFilterEl.value !== 'all' && statusFilterEl.value !== 'Selesai') {
+                    statusFilterEl.value = 'all';
+                }
+            }
+
+            persistStore();
+            closeActivityModal();
+            refreshAllUI();
+            if (newStatus === 'Selesai' && normalizedDocUrl) {
+                showToast('Status Selesai & link dokumentasi berhasil disimpan.');
+            } else if (newStatus === 'Selesai') {
+                showToast('Agenda ditandai Selesai dan tetap ditampilkan di kalender.');
+            } else {
+                showToast('Status agenda berhasil diperbarui.');
+            }
+        }
+
+        // =========================================================================
+        // 9. INTERACTIONS, NAVIGATION & MODALS
+        // =========================================================================
+        function selectDate(iso) {
+            selectedDateStr = iso;
+            const d = parseDate(iso);
+            // If user clicked a date from adjacent month shown on month grid, sync month cleanly
+            if (d.getFullYear() !== currentYear || d.getMonth() !== currentMonth) {
+                currentYear = d.getFullYear();
+                currentMonth = d.getMonth();
+                renderMonthYearOptions();
+            }
+            renderCalendar();
+        }
+
+        function openDateDayView(iso) {
+            selectedDateStr = iso;
+            const d = parseDate(iso);
+            currentYear = d.getFullYear();
+            currentMonth = d.getMonth();
+            renderMonthYearOptions();
+            setViewMode('day');
+        }
+
+        function shiftSelectedDay(delta) {
+            const d = parseDate(selectedDateStr);
+            d.setDate(d.getDate() + delta);
+            selectedDateStr = formatDateISO(d);
+            currentYear = d.getFullYear();
+            currentMonth = d.getMonth();
+            renderMonthYearOptions();
+            refreshAllUI();
+        }
+
+        function applyFilters() {
+            // If user manually changes status filter away from 'Selesai' while in Riwayat mode, return to Kalender mode
+            if (activeNavMode === 'riwayat' && document.getElementById('filter-status').value !== 'Selesai') {
+                activeNavMode = 'kalender';
+                syncNavHighlight();
+                renderNavScopeBanner();
+            }
+            updateNavCount();
+            renderCalendar();
+        }
+
+        function navigateMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderMonthYearOptions();
+            renderCalendar();
+        }
+
+        function onMonthSelect(val) {
+            const [y, m] = val.split('-').map(Number);
+            currentYear = y;
+            currentMonth = m;
+            renderCalendar();
+        }
+
+        function goToToday() {
+            const todayDate = parseDate(TODAY_STR);
+            currentYear = todayDate.getFullYear();
+            currentMonth = todayDate.getMonth();
+            selectedDateStr = TODAY_STR;
+            renderMonthYearOptions();
+            refreshAllUI();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                if (btn.dataset.view === mode) {
+                    btn.className = 'view-btn px-sm py-xs rounded-sm bg-soft-green text-on-soft-green text-label-lg transition-colors duration-state-change whitespace-nowrap';
+                } else {
+                    btn.className = 'view-btn px-sm py-xs rounded-sm text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change whitespace-nowrap';
+                }
+            });
+            renderCalendar();
+        }
+
+        function syncNavHighlight() {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isActive = btn.dataset.nav === activeNavMode;
+                if (isActive) {
+                    btn.className = 'nav-item w-full flex items-center justify-between gap-md px-md py-sm rounded bg-soft-green text-on-soft-green transition-colors duration-state-change text-left';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center justify-between gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left';
+                }
+            });
+        }
+
+        function setActiveNav(navKey) {
+            if (navKey === 'bagian') {
+                openSectionsModal();
+                if (window.innerWidth < 1024) toggleSidebar(false);
+                return;
+            }
+
+            activeNavMode = navKey;
+            syncNavHighlight();
+
+            if (navKey === 'kalender') {
+                document.getElementById('filter-section').value = 'all';
+                document.getElementById('filter-status').value = 'all';
+            } else if (navKey === 'agenda-saya') {
+                document.getElementById('filter-section').value = 'all';
+                document.getElementById('filter-status').value = 'all';
+            } else if (navKey === 'riwayat') {
+                document.getElementById('filter-section').value = 'all';
+                document.getElementById('filter-status').value = 'Selesai';
+            }
+
+            renderNavScopeBanner();
+            refreshAllUI();
+
+            if (window.innerWidth < 1024) {
+                toggleSidebar(false);
+            }
+        }
+
+        function openSectionsModal() {
+            const listEl = document.getElementById('sections-modal-list');
+            const periodAgendas = getAgendasInSelectedPeriod(AGENDAS);
+            const activeSections = getActiveSections();
+
+            listEl.innerHTML = activeSections.map(sec => {
+                const empCount = EMPLOYEES.filter(e => e.isActive && e.sectionId === sec.id).length;
+                const agendaCount = periodAgendas.filter(a => a.sectionId === sec.id).length;
+                return `
+                    <div class="flex items-center justify-between p-md rounded-lg border border-border bg-surface-subtle/40">
+                        <div class="flex items-center gap-md min-w-0">
+                            <span class="w-8 h-8 rounded-lg border flex items-center justify-center text-label-sm shrink-0" style="${getSectionSurfaceStyle(sec)}">
+                                ${escapeHTML(getInitials(sec.name))}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-title-sm text-on-surface truncate">${escapeHTML(sec.name)}</p>
+                                <p class="text-label-md text-muted-text">${empCount} pegawai • ${agendaCount} agenda periode ini</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="filterBySectionFromModal('${escapeHTML(sec.id)}')"
+                            class="text-label-lg text-primary hover:underline shrink-0">Filter Kalender</button>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('sections-modal').showModal();
+        }
+
+        function filterBySectionFromModal(sectionId) {
+            document.getElementById('sections-modal').close();
+            activeNavMode = 'kalender';
+            syncNavHighlight();
+            renderNavScopeBanner();
+            document.getElementById('filter-section').value = sectionId;
+            document.getElementById('filter-status').value = 'all';
+            refreshAllUI();
+        }
+
+        function openUserSwitchModal() {
+            const listEl = document.getElementById('user-switch-list');
+            const activeUser = getCurrentUser();
+
+            listEl.innerHTML = EMPLOYEES.filter(e => e.isActive).map(emp => {
+                const sec = getSectionById(emp.sectionId);
+                const isCurrent = emp.id === activeUser.id;
+                const ownedCount = AGENDAS.filter(a => a.employeeId === emp.id).length;
+                return `
+                    <button
+                        type="button"
+                        onclick="switchSimulatedUser('${escapeHTML(emp.id)}')"
+                        class="w-full flex items-center justify-between gap-md p-md rounded-lg border text-left transition-colors duration-state-change ${isCurrent ? 'border-primary bg-soft-green/30' : 'border-border bg-surface hover:bg-surface-subtle'}"
+                    >
+                        <div class="flex items-center gap-md min-w-0">
+                            <span class="w-8 h-8 rounded-full border flex items-center justify-center text-label-sm shrink-0" style="${getSectionSurfaceStyle(sec)}">
+                                ${escapeHTML(getInitials(emp.name))}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-title-sm text-on-surface truncate">${escapeHTML(emp.name)} ${isCurrent ? '(Aktif)' : ''}</p>
+                                <p class="text-label-md text-muted-text truncate">${escapeHTML(sec.name)} • ${ownedCount} agenda</p>
+                            </div>
+                        </div>
+                        ${isCurrent ? '<i data-lucide="check" class="w-4 h-4 text-primary shrink-0"></i>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            refreshIcons();
+            document.getElementById('user-switch-modal').showModal();
+        }
+
+        function switchSimulatedUser(employeeId) {
+            const emp = getEmployeeById(employeeId);
+            if (!emp || !emp.isActive) return;
+            currentUserId = emp.id;
+            persistStore();
+            document.getElementById('user-switch-modal').close();
+            renderActiveUserUI();
+            renderNavScopeBanner();
+            refreshAllUI();
+            showToast(`Simulasi pengguna aktif diganti ke ${emp.name}.`);
+        }
+
+        function openGoogleForm() {
+            const formUrl = getBackendConfig().googleFormUrl || 'https://docs.google.com/forms/';
+            showToast('Membuka Google Form pengajuan agenda baru...');
+            window.open(formUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notif-popover').classList.toggle('hidden');
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('inline-flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('inline-flex');
+            }, 3200);
+        }
+
+        function refreshAllUI() {
+            renderSectionFilterOptions();
+            updateNavCount();
+            renderCalendar();
+            refreshIcons();
+        }
+
+        // Public Store API for dynamic master-data updates & acceptance verification
+        window.RISET_STORE = {
+            getSections: () => SECTIONS,
+            getEmployees: () => EMPLOYEES,
+            getAgendas: () => AGENDAS,
+            getCurrentUser,
+            canEditAgenda,
+            validateAllAgendas,
+            addSection(section) {
+                if (!section || !section.id || !section.name) {
+                    throw new Error('Section harus memiliki id dan name.');
+                }
+                if (SECTIONS.some(s => s.id === section.id)) {
+                    throw new Error(`Section dengan id "${section.id}" sudah ada.`);
+                }
+                const newSec = {
+                    id: section.id,
+                    name: section.name,
+                    color: section.color || '#12503B',
+                    backgroundColor: section.backgroundColor || '#E4F0E8',
+                    isActive: section.isActive !== false
+                };
+                SECTIONS.push(newSec);
+                persistStore();
+                refreshAllUI();
+                return newSec;
+            },
+            addEmployee(emp) {
+                if (!emp || !emp.id || !emp.name || !emp.sectionId) {
+                    throw new Error('Employee harus memiliki id, name, dan sectionId.');
+                }
+                if (!SECTIONS.some(s => s.id === emp.sectionId)) {
+                    throw new Error(`sectionId "${emp.sectionId}" tidak ditemukan.`);
+                }
+                const newEmp = {
+                    id: emp.id,
+                    name: emp.name,
+                    email: emp.email || '',
+                    sectionId: emp.sectionId,
+                    isActive: emp.isActive !== false
+                };
+                EMPLOYEES.push(newEmp);
+                persistStore();
+                refreshAllUI();
+                return newEmp;
+            },
+            addAgenda(agenda) {
+                if (!agenda || !agenda.id || !agenda.sectionId || !agenda.employeeId || !agenda.title) {
+                    throw new Error('Agenda harus memiliki id, sectionId, employeeId, dan title.');
+                }
+                if (!isValidAgendaAssignment(agenda)) {
+                    throw new Error('Validasi gagal: sectionId agenda harus sesuai dengan penugasan pegawai.');
+                }
+                AGENDAS.push(agenda);
+                persistStore();
+                refreshAllUI();
+                return agenda;
+            },
+            setCurrentUser: switchSimulatedUser,
+            refreshAllUI
+        };
+
+        // Close notification popover on outside click
+        document.addEventListener('click', (e) => {
+            const popover = document.getElementById('notif-popover');
+            const btn = document.getElementById('btn-notif');
+            if (popover && !popover.contains(e.target) && !btn.contains(e.target)) {
+                popover.classList.add('hidden');
+            }
+        });
+
+        // --- Initial Render (Kompatibel dengan Google Apps Script HtmlService Iframe & Browser Standar) ---
+        let appInitialized = false;
+        function initApp() {
+            if (appInitialized) return;
+            appInitialized = true;
+            loadAndMigrateStore();
+            renderMonthYearOptions();
+            renderActiveUserUI();
+            syncNavHighlight();
+            renderNavScopeBanner();
+            refreshAllUI();
+            updateBackendStatusUI(isBackendConfigured() ? 'Menyambungkan...' : 'Mode Mock Lokal', false);
+            if (isBackendConfigured()) {
+                syncFromBackend(false);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+            window.addEventListener('load', refreshIcons);
+        }
+    </script>
+
+</body>
+
+</html>

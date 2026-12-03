@@ -1,0 +1,204 @@
+<!-- RISET — Akses Ditolak -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISET — Akses Belum Tersedia</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#215C46',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#12503B',
+                        'primary-deep': '#163F31',
+                        'primary-deep-surface': '#1D4D3C',
+                        'primary-deep-border': '#2B624E',
+                        'soft-green': '#E4F0E8',
+                        'on-soft-green': '#12503B',
+                        'background': '#F5F7F6',
+                        'on-background': '#24332D',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#24332D',
+                        'surface-subtle': '#F5F7F6',
+                        'on-surface-subtle': '#53625A',
+                        'surface-hover': '#EAF3EC',
+                        'secondary-text': '#819087',
+                        'muted-text': '#53625A',
+                        'border': '#E2E8E4',
+                        'border-strong': '#BBCAC0',
+                        'weekend-bg': '#F8FAF9',
+                        'soft-blue': '#D8E2FF',
+                        'on-soft-blue': '#002E6A',
+                        'soft-blue-border': '#ADC6FF',
+                        'soft-amber': '#FFEDE3',
+                        'on-soft-amber': '#6E3900',
+                        'soft-amber-border': '#FFDCC3',
+                        'soft-lavender': '#EADDFF',
+                        'on-soft-lavender': '#3F008E',
+                        'soft-lavender-border': '#D2BBFF',
+                        'soft-green-border': '#B4CCBF',
+                        'status-pending': '#F0F3F1',
+                        'on-status-pending': '#3C4A42',
+                        'status-progress': '#D8E2FF',
+                        'on-status-progress': '#002E6A',
+                        'status-done': '#E4F0E8',
+                        'on-status-done': '#12503B',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '10px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'xs': '4px',
+                        'sm': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                    },
+                    fontFamily: {
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '200ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="bg-background text-on-surface font-body antialiased">
+
+    <div class="min-h-[1024px] flex flex-col justify-between p-2xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Top Compact Brand -->
+        <header class="flex items-center justify-center sm:justify-start gap-sm">
+            <div class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            </div>
+            <div class="flex flex-col">
+                <span data-design-text-token="title-sm" class="font-headline text-title-sm text-on-surface">RISET —
+                    Activity Calendar</span>
+                <span data-design-text-token="label-md" class="text-label-md text-muted-text">PT Pupuk Kujang</span>
+            </div>
+        </header>
+
+        <!-- Centered Access Denied Card -->
+        <main class="w-full max-w-md mx-auto my-auto py-2xl">
+            <div
+                class="bg-surface border border-border rounded-xl p-3xl flex flex-col items-center text-center gap-lg shadow-sm">
+                <!-- Subtle Lock/Shield Icon -->
+                <div
+                    class="w-12 h-12 rounded-full bg-surface-subtle border border-border text-muted-text flex items-center justify-center">
+                    <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                </div>
+
+                <div class="flex flex-col gap-xs">
+                    <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+                        Akses belum tersedia.
+                    </h1>
+                    <p data-design-text-token="body-sm" class="text-body-sm text-muted-text">
+                        Akun Google Anda belum terdaftar atau tidak memiliki akses ke sistem monitoring kegiatan
+                        pegawai.
+                    </p>
+                </div>
+
+                <!-- Selected Google Account Email -->
+                <div
+                    class="w-full flex items-center justify-center gap-sm px-md py-sm rounded-lg bg-surface-subtle border border-border">
+                    <i data-lucide="mail" class="w-4 h-4 text-muted-text shrink-0"></i>
+                    <span id="denied-email" data-design-text-token="label-lg"
+                        class="text-label-lg text-on-surface truncate">rahmat.eksternal@gmail.com</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="w-full flex flex-col gap-sm">
+                    <a href="Login.html?choose=1"
+                        class="w-full inline-flex items-center justify-center px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                        <span data-design-text-token="label-lg" class="text-label-lg">Gunakan Akun Lain</span>
+                    </a>
+                    <a href="Login.html"
+                        class="w-full inline-flex items-center justify-center px-lg py-md rounded bg-surface border border-border text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                        <span data-design-text-token="label-lg" class="text-label-lg">Kembali ke Halaman Login</span>
+                    </a>
+                </div>
+
+                <!-- Help Information -->
+                <div class="w-full pt-lg border-t border-border">
+                    <p data-design-text-token="label-md" class="text-label-md text-muted-text">
+                        Hubungi administrator Departemen Riset untuk mendapatkan bantuan akses.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="text-center text-label-md text-muted-text">
+            Departemen Riset · PT Pupuk Kujang
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            const params = new URLSearchParams(window.location.search);
+            const email = params.get('email');
+            if (email) {
+                document.getElementById('denied-email').textContent = email;
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,927 @@
+<!-- RISET — Profil Kegiatan Pegawai -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISET — Profil Kegiatan Pegawai | PT Pupuk Kujang</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#215C46',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#12503B',
+                        'primary-deep': '#163F31',
+                        'primary-deep-surface': '#1D4D3C',
+                        'primary-deep-border': '#2B624E',
+                        'soft-green': '#E4F0E8',
+                        'on-soft-green': '#12503B',
+                        'background': '#F5F7F6',
+                        'on-background': '#24332D',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#24332D',
+                        'surface-subtle': '#F5F7F6',
+                        'on-surface-subtle': '#53625A',
+                        'surface-hover': '#EAF3EC',
+                        'secondary-text': '#819087',
+                        'muted-text': '#53625A',
+                        'border': '#E2E8E4',
+                        'border-strong': '#BBCAC0',
+                        'weekend-bg': '#F8FAF9',
+                        'soft-blue': '#D8E2FF',
+                        'on-soft-blue': '#002E6A',
+                        'soft-blue-border': '#ADC6FF',
+                        'soft-amber': '#FFEDE3',
+                        'on-soft-amber': '#6E3900',
+                        'soft-amber-border': '#FFDCC3',
+                        'soft-lavender': '#EADDFF',
+                        'on-soft-lavender': '#3F008E',
+                        'soft-lavender-border': '#D2BBFF',
+                        'soft-green-border': '#B4CCBF',
+                        'status-pending': '#F0F3F1',
+                        'on-status-pending': '#3C4A42',
+                        'status-progress': '#D8E2FF',
+                        'on-status-progress': '#002E6A',
+                        'status-done': '#E4F0E8',
+                        'on-status-done': '#12503B',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '10px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'xs': '4px',
+                        'sm': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                    },
+                    fontFamily: {
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '200ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        dialog::backdrop {
+            background-color: rgba(36, 51, 45, 0.35);
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body antialiased selection:bg-soft-green selection:text-on-soft-green">
+
+    <!-- App Shell -->
+    <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/30 hidden lg:hidden"
+            onclick="toggleSidebar(false)"></div>
+
+        <!-- Left Navigation Sidebar (Reused verbatim from RISET shell) -->
+        <aside id="left-sidebar"
+            class="fixed inset-y-0 left-0 z-40 w-60 bg-surface border-r border-border flex flex-col justify-between transform -translate-x-full transition-transform duration-surface-enter ease-surface-enter lg:static lg:translate-x-0 lg:min-h-[1024px] shrink-0"
+            data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+            <div class="flex flex-col">
+                <!-- Brand Header -->
+                <div class="px-xl py-lg border-b border-border flex items-center justify-between">
+                    <div class="flex items-center gap-md">
+                        <div
+                            class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                            <i data-lucide="sprout" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="title-md"
+                                class="font-headline text-title-md text-on-surface leading-tight">RISET</span>
+                            <span data-design-text-token="label-md"
+                                class="text-label-md text-muted-text leading-tight">Activity Calendar</span>
+                        </div>
+                    </div>
+                    <button type="button" class="lg:hidden p-xs rounded text-muted-text hover:bg-surface-subtle"
+                        aria-label="Tutup menu" onclick="toggleSidebar(false)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="px-lg pt-lg pb-md">
+                    <button data-component-id="button-with-icon" data-component-type="button"
+                        data-component-variant="with-icon" type="button" onclick="openGoogleForm()"
+                        class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg">Tambah Agenda</span>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav aria-label="Navigasi utama" class="px-md py-sm flex flex-col gap-xs">
+                    <a href="../kalender-kegiatan/KalenderKegiatan.html"
+                        class="w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Kalender Kegiatan</span>
+                    </a>
+                    <a href="../agenda-saya/AgendaSaya.html"
+                        class="w-full flex items-center justify-between gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <span class="flex items-center gap-md">
+                            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                            <span data-design-text-token="body-sm" class="text-body-sm">Agenda Saya</span>
+                        </span>
+                        <span data-design-text-token="label-sm"
+                            class="text-label-sm px-xs py-0.5 rounded-full bg-surface-subtle text-muted-text tabular-nums">5</span>
+                    </a>
+                    <a href="../riwayat-kegiatan/RiwayatKegiatan.html"
+                        class="w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Riwayat Kegiatan</span>
+                    </a>
+                    <a href="DaftarPegawai.html" aria-current="page"
+                        class="w-full flex items-center gap-md px-md py-sm rounded bg-soft-green text-on-soft-green transition-colors duration-state-change text-left">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg">Daftar Pegawai</span>
+                    </a>
+                </nav>
+
+                <!-- Department Info Note -->
+                <div class="mx-lg mt-lg p-md rounded-lg bg-surface-subtle border border-border">
+                    <p data-design-text-token="label-sm" class="text-label-sm text-on-surface mb-xs">PT Pupuk Kujang</p>
+                    <p data-design-text-token="label-md" class="text-label-md text-muted-text">Departemen Riset • Profil
+                        agenda PIC.</p>
+                </div>
+            </div>
+
+            <!-- Bottom User Profile -->
+            <div class="p-lg border-t border-border flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-md min-w-0">
+                    <div
+                        class="w-9 h-9 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center shrink-0">
+                        <span data-design-text-token="label-sm" class="text-label-sm">FA</span>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="title-sm"
+                            class="text-title-sm text-on-surface truncate">Farhan</span>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text truncate">Peneliti
+                            Riset</span>
+                    </div>
+                </div>
+                <button type="button" onclick="showToast(&#39;Sesi simulasi aktif sebagai Farhan.&#39;)" title="Keluar"
+                    aria-label="Keluar"
+                    class="p-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Contextual Header with Breadcrumb -->
+            <header
+                class="sticky top-0 z-20 bg-surface border-b border-border px-lg lg:px-2xl py-md flex items-center justify-between gap-lg">
+                <div class="flex items-center gap-md min-w-0">
+                    <button type="button"
+                        class="lg:hidden p-sm rounded border border-border text-muted-text hover:bg-surface-subtle"
+                        aria-label="Buka menu navigasi" onclick="toggleSidebar(true)">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                    <div class="flex flex-col min-w-0">
+                        <nav aria-label="Breadcrumb" class="flex items-center gap-xs text-label-md text-muted-text">
+                            <a href="DaftarPegawai.html" class="hover:text-primary hover:underline">Daftar Pegawai</a>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            <span id="breadcrumb-name" class="text-on-surface">Bu Nelen</span>
+                        </nav>
+                        <h1 id="page-title" data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-on-surface truncate">Profil Kegiatan Pegawai</h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-md shrink-0">
+                    <button type="button" onclick="toggleDetailDrawer(true)"
+                        class="xl:hidden inline-flex items-center gap-xs px-md py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                        <i data-lucide="panel-right-open" class="w-4 h-4 text-primary"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg">Detail Agenda</span>
+                    </button>
+
+                    <div class="hidden sm:flex items-center gap-sm pl-md border-l border-border">
+                        <div
+                            class="w-8 h-8 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center">
+                            <span data-design-text-token="label-sm" class="text-label-sm">FA</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="label-lg"
+                                class="text-label-lg text-on-surface leading-tight">Farhan</span>
+                            <span data-design-text-token="label-md"
+                                class="text-label-md text-muted-text leading-tight">Login aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Workspace Body: Center Calendar + Right Panel -->
+            <div class="flex-1 flex min-w-0">
+
+                <!-- Center Content -->
+                <main class="flex-1 flex flex-col gap-lg p-lg lg:p-2xl pb-24 xl:pb-2xl min-w-0">
+
+                    <!-- Compact Employee Profile Header & Summary -->
+                    <section aria-label="Profil Pegawai"
+                        class="bg-surface border border-border rounded-lg p-lg flex flex-col xl:flex-row xl:items-center justify-between gap-lg">
+                        <div class="flex items-center gap-md">
+                            <div id="profile-avatar"
+                                class="w-12 h-12 rounded-full bg-soft-blue text-on-soft-blue border border-soft-blue-border flex items-center justify-center shrink-0">
+                                <span data-design-text-token="title-md" class="text-title-md">BN</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <div class="flex flex-wrap items-center gap-sm">
+                                    <h2 id="profile-name" data-design-text-token="headline-md"
+                                        class="font-headline text-headline-md text-on-surface whitespace-nowrap">Bu
+                                        Nelen</h2>
+                                    <span id="profile-readonly-pill" data-design-text-token="label-sm"
+                                        class="inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-surface-subtle border border-border text-muted-text text-label-sm whitespace-nowrap">
+                                        <i data-lucide="lock" class="w-3 h-3"></i>
+                                        Hanya dapat dilihat
+                                    </span>
+                                    <a id="profile-self-shortcut" href="../agenda-saya/AgendaSaya.html"
+                                        class="hidden inline-flex items-center gap-xs px-sm py-0.5 rounded-full bg-soft-green text-on-soft-green text-label-sm hover:brightness-95 whitespace-nowrap">
+                                        <span>Kelola di Agenda Saya</span>
+                                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                    </a>
+                                </div>
+                                <p id="profile-meta" data-design-text-token="body-sm"
+                                    class="text-body-sm text-muted-text">Kepala Sub-Lab Panen • Departemen Riset</p>
+                            </div>
+                        </div>
+
+                        <!-- Counters + Period Selector -->
+                        <div class="flex flex-wrap items-center gap-lg">
+                            <div class="grid grid-cols-4 gap-md pr-lg border-r border-border text-center">
+                                <div>
+                                    <span id="p-stat-total" data-design-text-token="title-md"
+                                        class="text-title-md text-on-surface tabular-nums block">0</span>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Total</span>
+                                </div>
+                                <div>
+                                    <span id="p-stat-pending" data-design-text-token="title-md"
+                                        class="text-title-md text-on-surface tabular-nums block">0</span>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Belum</span>
+                                </div>
+                                <div>
+                                    <span id="p-stat-progress" data-design-text-token="title-md"
+                                        class="text-title-md text-on-surface tabular-nums block">0</span>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Proses</span>
+                                </div>
+                                <div>
+                                    <span id="p-stat-done" data-design-text-token="title-md"
+                                        class="text-title-md text-primary tabular-nums block">0</span>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Selesai</span>
+                                </div>
+                            </div>
+
+                            <select id="period-filter" aria-label="Filter periode ringkasan" onchange="onPeriodChange()"
+                                class="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-md pr-3xl focus:border-primary focus:ring-primary cursor-pointer">
+                                <option value="all">Semua Periode</option>
+                                <option value="2026-12" selected>Desember 2026</option>
+                                <option value="2026-11">November 2026</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <!-- Calendar Toolbar -->
+                    <section aria-label="Kontrol Kalender Pegawai"
+                        class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+                        <div class="flex flex-wrap items-center gap-sm">
+                            <div
+                                class="inline-flex items-center bg-surface border border-border rounded overflow-hidden">
+                                <button type="button" onclick="navigateMonth(-1)" aria-label="Bulan sebelumnya"
+                                    class="p-sm text-muted-text hover:bg-surface-subtle hover:text-on-surface border-r border-border">
+                                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                </button>
+                                <select id="month-year-select" aria-label="Pilih bulan dan tahun"
+                                    onchange="onMonthSelect(this.value)"
+                                    class="border-0 bg-surface text-title-sm text-on-surface py-xs pl-md pr-3xl focus:ring-0 cursor-pointer">
+                                    <option value="2026-10">November 2026</option>
+                                    <option value="2026-11" selected>Desember 2026</option>
+                                    <option value="2027-0">Januari 2027</option>
+                                </select>
+                                <button type="button" onclick="navigateMonth(1)" aria-label="Bulan berikutnya"
+                                    class="p-sm text-muted-text hover:bg-surface-subtle hover:text-on-surface border-l border-border">
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="goToToday()"
+                                class="px-md py-sm rounded bg-surface text-on-surface border border-border hover:bg-surface-subtle">
+                                <span data-design-text-token="label-lg" class="text-label-lg">Hari Ini</span>
+                            </button>
+
+                            <div class="inline-flex items-center bg-surface border border-border rounded p-0.5"
+                                role="group" aria-label="Tampilan kalender">
+                                <button type="button" data-view="month" onclick="setViewMode(&#39;month&#39;)"
+                                    class="view-btn px-md py-xs rounded-sm bg-soft-green text-on-soft-green text-label-lg">Bulan</button>
+                                <button type="button" data-view="week" onclick="setViewMode(&#39;week&#39;)"
+                                    class="view-btn px-md py-xs rounded-sm text-muted-text hover:text-on-surface text-label-lg">Minggu</button>
+                                <button type="button" data-view="day" onclick="setViewMode(&#39;day&#39;)"
+                                    class="view-btn px-md py-xs rounded-sm text-muted-text hover:text-on-surface text-label-lg">Hari</button>
+                            </div>
+                        </div>
+
+                        <select id="filter-status" aria-label="Filter status agenda" onchange="renderAll()"
+                            class="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-md pr-3xl focus:border-primary focus:ring-primary cursor-pointer self-start sm:self-auto">
+                            <option value="all">Semua Status</option>
+                            <option value="Belum Dimulai">Belum Dimulai</option>
+                            <option value="Dalam Proses">Dalam Proses</option>
+                            <option value="Selesai">Selesai</option>
+                        </select>
+                    </section>
+
+                    <!-- Personal Employee Calendar -->
+                    <section id="calendar-container" aria-label="Kalender Kegiatan Pegawai"
+                        class="flex-1 bg-surface border border-border rounded-lg overflow-x-auto flex flex-col">
+                        <!-- Rendered by JS -->
+                    </section>
+
+                </main>
+
+                <!-- Right-Side Contextual Panel -->
+                <div id="detail-backdrop" class="fixed inset-0 z-30 bg-on-surface/30 hidden xl:hidden"
+                    onclick="toggleDetailDrawer(false)"></div>
+                <aside id="daily-panel" aria-label="Panel Agenda Pegawai"
+                    class="hidden xl:flex fixed inset-x-0 bottom-0 z-40 max-h-[839px] rounded-t-xl bg-surface border-t border-border flex-col xl:static xl:w-96 xl:max-h-none xl:rounded-none xl:border-t-0 xl:border-l xl:border-border shrink-0"
+                    data-stitch-vh="max-h-[839px]===max-h-[82vh]">
+                    <div class="xl:hidden flex justify-center pt-sm pb-xs">
+                        <span class="w-10 h-1 rounded-full bg-border-strong"></span>
+                    </div>
+
+                    <div class="px-xl py-lg border-b border-border flex items-start justify-between gap-md">
+                        <div>
+                            <h2 id="panel-date-title" data-design-text-token="headline-md"
+                                class="font-headline text-headline-md text-on-surface">Senin, 14 Desember 2026</h2>
+                            <p id="panel-date-subtitle" data-design-text-token="body-sm"
+                                class="text-body-sm text-muted-text mt-xs">Agenda pada tanggal terpilih</p>
+                        </div>
+                        <button type="button"
+                            class="xl:hidden p-xs rounded border border-border text-muted-text hover:bg-surface-subtle"
+                            aria-label="Tutup panel" onclick="toggleDetailDrawer(false)">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div id="panel-content"
+                        class="flex-1 overflow-y-auto p-lg flex flex-col gap-lg bg-surface-subtle/50">
+                        <!-- Rendered by JS: Agenda pada Tanggal Terpilih + Agenda Mendatang -->
+                    </div>
+                </aside>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Read-Only Detail Agenda Modal -->
+    <dialog id="activity-modal" aria-labelledby="modal-title"
+        class="w-full max-w-[600px] max-sm:m-0 max-sm:max-w-none max-sm:w-full max-sm:h-full max-sm:max-h-full max-sm:rounded-none rounded-xl bg-surface border border-border p-0 text-on-surface shadow-xl overflow-hidden">
+        <div class="flex flex-col max-h-[921px] max-sm:max-h-full max-sm:h-full"
+            data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+            <header class="px-2xl py-lg border-b border-border flex items-start justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                    <div class="flex items-center gap-sm">
+                        <span id="modal-code"
+                            class="font-mono text-mono-sm text-muted-text bg-surface-subtle px-sm py-xs rounded border border-border"></span>
+                        <span id="modal-status-badge" class="text-label-sm px-sm py-xs rounded-full"></span>
+                    </div>
+                    <h2 id="modal-title" class="font-headline text-headline-md text-on-surface mt-xs"></h2>
+                </div>
+                <button type="button" onclick="document.getElementById(&#39;activity-modal&#39;).close()"
+                    aria-label="Tutup dialog"
+                    class="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-text hover:bg-surface-subtle">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </header>
+            <div class="flex-1 overflow-y-auto px-2xl py-xl flex flex-col gap-lg">
+                <div class="grid grid-cols-3 gap-md p-lg rounded-lg bg-surface-subtle border border-border">
+                    <div>
+                        <span class="text-label-md text-muted-text block">Tanggal Mulai</span>
+                        <span id="modal-start" class="text-title-sm text-on-surface tabular-nums"></span>
+                    </div>
+                    <div>
+                        <span class="text-label-md text-muted-text block">Target Selesai</span>
+                        <span id="modal-end" class="text-title-sm text-on-surface tabular-nums"></span>
+                    </div>
+                    <div>
+                        <span class="text-label-md text-muted-text block">Durasi</span>
+                        <span id="modal-duration" class="font-mono text-mono-sm text-on-surface tabular-nums"></span>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-label-md text-muted-text block mb-xs">Deskripsi Kegiatan</span>
+                    <p id="modal-description" class="text-body-md text-on-surface"></p>
+                </div>
+                <div id="modal-permission-note"
+                    class="flex items-center gap-sm p-md rounded-lg bg-surface-subtle border border-border text-muted-text">
+                    <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+                    <span class="text-body-sm">Hanya dapat dilihat. Perubahan status hanya dapat dilakukan oleh pemilik
+                        agenda.</span>
+                </div>
+            </div>
+            <footer class="px-2xl py-lg border-t border-border bg-surface-subtle flex items-center justify-end gap-sm">
+                <button type="button" onclick="document.getElementById(&#39;activity-modal&#39;).close()"
+                    class="px-lg py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                    <span class="text-label-lg">Tutup</span>
+                </button>
+            </footer>
+        </div>
+    </dialog>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite"
+        class="fixed bottom-2xl right-2xl z-50 hidden items-center gap-sm px-lg py-md rounded-lg bg-primary text-on-primary shadow-lg">
+        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+        <span id="toast-message" class="text-label-lg"></span>
+    </div>
+
+    <script>
+        const CURRENT_USER = 'Farhan';
+        const TODAY_STR = '2026-12-01';
+
+        const EMPLOYEES = {
+            'Farhan': { initials: 'FA', role: 'Peneliti Agronomi', barClass: 'bg-soft-green text-on-soft-green border border-soft-green-border', badgeClass: 'bg-soft-green text-on-soft-green border border-soft-green-border' },
+            'Bu Nelen': { initials: 'BN', role: 'Kepala Sub-Lab Panen', barClass: 'bg-soft-blue text-on-soft-blue border border-soft-blue-border', badgeClass: 'bg-soft-blue text-on-soft-blue border border-soft-blue-border' },
+            'Pak Tardi': { initials: 'PT', role: 'Koordinator Greenhouse', barClass: 'bg-soft-amber text-on-soft-amber border border-soft-amber-border', badgeClass: 'bg-soft-amber text-on-soft-amber border border-soft-amber-border' },
+            'Pak Gunes': { initials: 'PG', role: 'Analis Anggaran Riset', barClass: 'bg-soft-lavender text-on-soft-lavender border border-soft-lavender-border', badgeClass: 'bg-soft-lavender text-on-soft-lavender border border-soft-lavender-border' },
+            'Pak Hendra': { initials: 'PH', role: 'Analis Laboratorium', barClass: 'bg-soft-green text-on-soft-green border border-soft-green-border', badgeClass: 'bg-soft-green text-on-soft-green border border-soft-green-border' }
+        };
+
+        const STATUS_STYLES = {
+            'Belum Dimulai': 'bg-status-pending text-on-status-pending',
+            'Dalam Proses': 'bg-status-progress text-on-status-progress',
+            'Selesai': 'bg-status-done text-on-status-done'
+        };
+
+        const allActivities = [
+            { id: 'AG-2026-001', pic: 'Farhan', title: 'Penyusunan Laporan Riset', start: '2026-12-01', end: '2026-12-04', status: 'Selesai', description: 'Penyusunan draf akhir laporan uji coba formulasi pupuk organik NPK untuk kuartal IV.' },
+            { id: 'AG-2026-004', pic: 'Farhan', title: 'Rekapitulasi Data Tanaman', start: '2026-12-07', end: '2026-12-10', status: 'Dalam Proses', description: 'Melakukan rekapitulasi data pertumbuhan tanaman dan menyusun dokumentasi hasil pengamatan.' },
+            { id: 'AG-2026-009', pic: 'Farhan', title: 'Validasi Data Lab', start: '2026-12-22', end: '2026-12-22', status: 'Belum Dimulai', description: 'Verifikasi hasil analisis spektrofotometri bersama analis kimia.' },
+            { id: 'AG-2026-002', pic: 'Bu Nelen', title: 'Evaluasi Hasil Panen', start: '2026-12-02', end: '2026-12-05', status: 'Dalam Proses', description: 'Analisis bobot gabah kering panen dan efisiensi serapan nitrogen pada petak percobaan.' },
+            { id: 'AG-2026-006', pic: 'Bu Nelen', title: 'Rapat Koordinasi', start: '2026-12-14', end: '2026-12-14', status: 'Belum Dimulai', description: 'Sinkronisasi jadwal uji multilokasi bersama tim lapangan dan divisi produksi.' },
+            { id: 'AG-2026-008', pic: 'Bu Nelen', title: 'Uji Kualitas Tanah', start: '2026-12-21', end: '2026-12-23', status: 'Dalam Proses', description: 'Pengujian pH, C-organik, dan kadar hara makro sampel tanah lahan uji.' },
+            { id: 'AG-2026-102', pic: 'Bu Nelen', title: 'Evaluasi Hasil Panen Nov', start: '2026-11-24', end: '2026-11-28', status: 'Selesai', description: 'Analisis bobot gabah kering panen periode November.' },
+            { id: 'AG-2026-003', pic: 'Pak Tardi', title: 'Monitoring Greenhouse', start: '2026-12-03', end: '2026-12-03', status: 'Selesai', description: 'Kalibrasi sensor kelembapan tanah, suhu ruang kaca, dan jadwal irigasi tetes.' },
+            { id: 'AG-2026-007', pic: 'Pak Tardi', title: 'Observasi Tanaman', start: '2026-12-15', end: '2026-12-18', status: 'Dalam Proses', description: 'Pengamatan respons pertumbuhan fase vegetatif minggu ke-4 pada varietas padi unggulan.' },
+            { id: 'AG-2026-005', pic: 'Pak Gunes', title: 'Evaluasi Anggaran', start: '2026-12-09', end: '2026-12-11', status: 'Dalam Proses', description: 'Melakukan evaluasi penggunaan anggaran kegiatan riset dan mencocokkan realisasi pengeluaran.' }
+        ];
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedPic = params.get('pic');
+        const selectedPic = (requestedPic && EMPLOYEES[requestedPic]) ? requestedPic : 'Bu Nelen';
+
+        let currentYear = 2026;
+        let currentMonth = 11;
+        let selectedDateStr = selectedPic === 'Bu Nelen' ? '2026-12-14' : '2026-12-09';
+        let viewMode = 'month';
+
+        const DAY_NAMES_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const DAY_SHORT_MON_FIRST = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+        const MONTH_NAMES_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const MONTH_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        function parseDate(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+        function formatDateISO(date) {
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+        function formatFullDateID(str) {
+            const d = parseDate(str);
+            return `${DAY_NAMES_ID[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES_ID[d.getMonth()]} ${d.getFullYear()}`;
+        }
+        function formatShortDateID(str) {
+            const d = parseDate(str);
+            return `${d.getDate()} ${MONTH_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`;
+        }
+        function getDurationDays(startStr, endStr) {
+            return Math.round((parseDate(endStr) - parseDate(startStr)) / 86400000) + 1;
+        }
+
+        function initProfileHeader() {
+            const emp = EMPLOYEES[selectedPic];
+            const isSelf = selectedPic === CURRENT_USER;
+
+            document.getElementById('breadcrumb-name').textContent = selectedPic;
+            document.getElementById('page-title').textContent = `Profil Kegiatan — ${selectedPic}`;
+            document.getElementById('profile-name').textContent = `${selectedPic}${isSelf ? ' (Anda)' : ''}`;
+            document.getElementById('profile-meta').textContent = `${emp.role} • Departemen Riset`;
+
+            const avatar = document.getElementById('profile-avatar');
+            avatar.className = `w-12 h-12 rounded-full ${emp.badgeClass} flex items-center justify-center shrink-0`;
+            avatar.innerHTML = `<span data-design-text-token="title-md" class="text-title-md">${emp.initials}</span>`;
+
+            if (isSelf) {
+                document.getElementById('profile-readonly-pill').classList.add('hidden');
+                document.getElementById('profile-self-shortcut').classList.remove('hidden');
+            }
+        }
+
+        function getEmployeeActivities() {
+            const statusFilter = document.getElementById('filter-status').value;
+            const period = document.getElementById('period-filter').value;
+            return allActivities.filter(a => {
+                if (a.pic !== selectedPic) return false;
+                if (statusFilter !== 'all' && a.status !== statusFilter) return false;
+                if (period !== 'all' && !a.start.startsWith(period) && !a.end.startsWith(period)) return false;
+                return true;
+            });
+        }
+
+        function updateSummaryCounters() {
+            const period = document.getElementById('period-filter').value;
+            const list = allActivities.filter(a => a.pic === selectedPic && (period === 'all' || a.start.startsWith(period) || a.end.startsWith(period)));
+            document.getElementById('p-stat-total').textContent = list.length;
+            document.getElementById('p-stat-pending').textContent = list.filter(a => a.status === 'Belum Dimulai').length;
+            document.getElementById('p-stat-progress').textContent = list.filter(a => a.status === 'Dalam Proses').length;
+            document.getElementById('p-stat-done').textContent = list.filter(a => a.status === 'Selesai').length;
+        }
+
+        function onPeriodChange() {
+            const p = document.getElementById('period-filter').value;
+            if (p === '2026-11') {
+                currentYear = 2026; currentMonth = 10;
+                document.getElementById('month-year-select').value = '2026-10';
+            } else if (p === '2026-12') {
+                currentYear = 2026; currentMonth = 11;
+                document.getElementById('month-year-select').value = '2026-11';
+            }
+            renderAll();
+        }
+
+        function renderAll() {
+            updateSummaryCounters();
+            renderCalendar();
+            renderPanel();
+            lucide.createIcons();
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-container');
+            const filtered = getEmployeeActivities();
+
+            if (allActivities.filter(a => a.pic === selectedPic).length === 0) {
+                container.innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center py-3xl px-lg min-h-[380px]">
+            <div class="w-12 h-12 rounded-full bg-surface-subtle border border-border flex items-center justify-center text-muted-text mb-md">
+              <i data-lucide="calendar-off" class="w-5 h-5"></i>
+            </div>
+            <p class="text-title-md text-on-surface mb-xs">Belum ada agenda terjadwal</p>
+            <p class="text-body-sm text-muted-text max-w-md">${selectedPic} belum memiliki agenda kegiatan yang terjadwal pada periode ini.</p>
+          </div>
+        `;
+                return;
+            }
+
+            if (viewMode === 'month') {
+                renderMonthView(container, filtered);
+            } else if (viewMode === 'week') {
+                renderWeekView(container, filtered);
+            } else {
+                renderDayView(container, filtered);
+            }
+        }
+
+        function renderMonthView(container, filtered) {
+            const firstOfMonth = new Date(currentYear, currentMonth, 1);
+            const lastOfMonth = new Date(currentYear, currentMonth + 1, 0);
+            const startDayOffset = (firstOfMonth.getDay() + 6) % 7;
+            const gridStart = new Date(currentYear, currentMonth, 1 - startDayOffset);
+            const numWeeks = Math.ceil((startDayOffset + lastOfMonth.getDate()) / 7);
+            const emp = EMPLOYEES[selectedPic];
+
+            let html = `<div class="min-w-[780px] flex-1 flex flex-col">`;
+            html += `
+        <div class="grid grid-cols-7 border-b border-border bg-surface-subtle">
+          ${DAY_SHORT_MON_FIRST.map((day, idx) => `
+            <div class="px-md py-sm text-center border-r last:border-r-0 border-border ${idx >= 5 ? 'text-muted-text' : 'text-on-surface'}">
+              <span class="text-label-sm uppercase tracking-wide">${day}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="flex-1 flex flex-col divide-y divide-border">
+      `;
+
+            for (let w = 0; w < numWeeks; w++) {
+                const weekDates = [];
+                for (let d = 0; d < 7; d++) {
+                    const cellDate = new Date(gridStart);
+                    cellDate.setDate(gridStart.getDate() + w * 7 + d);
+                    weekDates.push(cellDate);
+                }
+                const weekStartStr = formatDateISO(weekDates[0]);
+                const weekEndStr = formatDateISO(weekDates[6]);
+                const weekActivities = filtered.filter(act => act.end >= weekStartStr && act.start <= weekEndStr);
+
+                const lanes = [];
+                weekActivities.forEach(act => {
+                    const segStart = act.start < weekStartStr ? weekStartStr : act.start;
+                    const segEnd = act.end > weekEndStr ? weekEndStr : act.end;
+                    const startCol = Math.round((parseDate(segStart) - weekDates[0]) / 86400000);
+                    const endCol = Math.round((parseDate(segEnd) - weekDates[0]) / 86400000);
+                    let placed = false;
+                    for (let l = 0; l < lanes.length; l++) {
+                        if (!lanes[l].some(item => !(endCol < item.startCol || startCol > item.endCol))) {
+                            lanes[l].push({ act, startCol, endCol });
+                            placed = true;
+                            break;
+                        }
+                    }
+                    if (!placed) lanes.push([{ act, startCol, endCol }]);
+                });
+
+                html += `<div class="relative min-h-[120px] flex-1 flex flex-col">`;
+                html += `<div class="grid grid-cols-7 flex-1 divide-x divide-border">`;
+                weekDates.forEach((dateObj, colIdx) => {
+                    const iso = formatDateISO(dateObj);
+                    const isCurrentMonth = dateObj.getMonth() === currentMonth;
+                    const isWeekend = colIdx >= 5;
+                    const isToday = iso === TODAY_STR;
+                    const isSelected = iso === selectedDateStr;
+                    let cellBg = isWeekend ? 'bg-weekend-bg' : 'bg-surface';
+                    if (isSelected) cellBg = 'bg-soft-green/35';
+
+                    html += `
+            <button type="button" onclick="selectDate('${iso}')" aria-label="${formatFullDateID(iso)}" class="${cellBg} text-left p-sm flex flex-col justify-between hover:bg-surface-hover/50 relative ${isSelected ? 'ring-2 ring-inset ring-primary' : ''}">
+              <div class="flex items-center justify-between w-full">
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded-full tabular-nums text-label-lg ${isToday ? 'bg-primary text-on-primary' : isSelected ? 'bg-soft-green text-on-soft-green' : isCurrentMonth ? 'text-on-surface' : 'text-muted-text'}">${dateObj.getDate()}</span>
+              </div>
+            </button>
+          `;
+                });
+                html += `</div>`;
+
+                if (lanes.length > 0) {
+                    html += `<div class="absolute inset-x-0 top-10 px-xs flex flex-col gap-xs pointer-events-none">`;
+                    lanes.slice(0, 2).forEach(lane => {
+                        html += `<div class="grid grid-cols-7 gap-x-xs">`;
+                        lane.forEach(item => {
+                            const { act, startCol, endCol } = item;
+                            const span = endCol - startCol + 1;
+                            const isDone = act.status === 'Selesai';
+                            html += `
+                <button type="button" onclick="event.stopPropagation(); openActivityModal('${act.id}')" style="grid-column: ${startCol + 1} / span ${span};" class="pointer-events-auto h-7 px-sm rounded-sm ${emp.barClass} flex items-center gap-xs text-left overflow-hidden">
+                  ${isDone ? '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>' : ''}
+                  <span class="text-label-md truncate">${act.title}</span>
+                </button>
+              `;
+                        });
+                        html += `</div>`;
+                    });
+                    html += `</div>`;
+                }
+                html += `</div>`;
+            }
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        function renderWeekView(container, filtered) {
+            const sel = parseDate(selectedDateStr);
+            const offset = (sel.getDay() + 6) % 7;
+            const monday = new Date(sel);
+            monday.setDate(sel.getDate() - offset);
+            const emp = EMPLOYEES[selectedPic];
+
+            const weekDates = [];
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday);
+                d.setDate(monday.getDate() + i);
+                weekDates.push(d);
+            }
+
+            container.innerHTML = `
+        <div class="min-w-[780px] flex-1 flex flex-col">
+          <div class="grid grid-cols-7 border-b border-border bg-surface-subtle">
+            ${weekDates.map((d, idx) => {
+                const iso = formatDateISO(d);
+                return `<button type="button" onclick="selectDate('${iso}')" class="p-md text-center border-r last:border-r-0 border-border ${iso === selectedDateStr ? 'bg-soft-green/50' : ''}"><span class="block text-label-md text-muted-text">${DAY_SHORT_MON_FIRST[idx]}</span><span class="inline-flex items-center justify-center w-7 h-7 mt-xs rounded-full text-title-sm tabular-nums ${iso === selectedDateStr ? 'bg-primary text-on-primary' : 'text-on-surface'}">${d.getDate()}</span></button>`;
+            }).join('')}
+          </div>
+          <div class="flex-1 grid grid-cols-7 divide-x divide-border min-h-[380px]">
+            ${weekDates.map((d, idx) => {
+                const iso = formatDateISO(d);
+                const acts = filtered.filter(a => iso >= a.start && iso <= a.end);
+                return `<div onclick="selectDate('${iso}')" class="p-sm flex flex-col gap-sm cursor-pointer ${idx >= 5 ? 'bg-weekend-bg' : 'bg-surface'}">${acts.map(a => `<button type="button" onclick="event.stopPropagation(); openActivityModal('${a.id}')" class="p-sm rounded-sm text-left ${emp.barClass} text-label-md">${a.title}</button>`).join('')}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+        }
+
+        function renderDayView(container, filtered) {
+            const dayActs = filtered.filter(a => selectedDateStr >= a.start && selectedDateStr <= a.end);
+            container.innerHTML = `
+        <div class="p-xl border-b border-border bg-surface-subtle flex items-center justify-between">
+          <div>
+            <h3 class="font-headline text-headline-md text-on-surface">${formatFullDateID(selectedDateStr)}</h3>
+            <p class="text-body-sm text-muted-text">${dayActs.length} agenda kegiatan</p>
+          </div>
+        </div>
+        <div class="p-xl flex flex-col gap-md">
+          ${dayActs.length === 0 ? '<p class="text-body-sm text-muted-text py-2xl text-center">Tidak ada agenda pada tanggal ini.</p>' : dayActs.map(a => `<button type="button" onclick="openActivityModal('${a.id}')" class="p-lg rounded-lg border border-border bg-surface hover:bg-surface-subtle text-left flex items-center justify-between"><span class="text-title-sm text-on-surface">${a.title}</span><span class="px-md py-xs rounded-full text-label-sm ${STATUS_STYLES[a.status]}">${a.status}</span></button>`).join('')}
+        </div>
+      `;
+        }
+
+        function renderPanel() {
+            const titleEl = document.getElementById('panel-date-title');
+            const subtitleEl = document.getElementById('panel-date-subtitle');
+            const contentEl = document.getElementById('panel-content');
+            const empActs = getEmployeeActivities();
+
+            const onSelectedDate = empActs.filter(a => selectedDateStr >= a.start && selectedDateStr <= a.end);
+            const upcoming = empActs.filter(a => a.status !== 'Selesai').slice(0, 4);
+
+            titleEl.textContent = formatFullDateID(selectedDateStr);
+            subtitleEl.textContent = `${onSelectedDate.length} agenda pada tanggal terpilih`;
+
+            contentEl.innerHTML = `
+        <section class="flex flex-col gap-sm">
+          <h3 data-design-text-token="label-sm" class="text-label-sm text-muted-text uppercase tracking-wide">Agenda pada Tanggal Terpilih</h3>
+          ${onSelectedDate.length === 0
+                    ? `<div class="p-lg rounded-lg border border-border bg-surface text-center"><p class="text-body-sm text-muted-text">Tidak ada agenda pada tanggal ini.</p></div>`
+                    : onSelectedDate.map(act => renderPanelCard(act)).join('')
+                }
+        </section>
+
+        <section class="flex flex-col gap-sm pt-md border-t border-border">
+          <h3 data-design-text-token="label-sm" class="text-label-sm text-muted-text uppercase tracking-wide">Agenda Mendatang</h3>
+          ${upcoming.length === 0
+                    ? `<div class="p-lg rounded-lg border border-border bg-surface text-center"><p class="text-body-sm text-muted-text">Tidak ada agenda mendatang.</p></div>`
+                    : upcoming.map(act => renderPanelCard(act)).join('')
+                }
+        </section>
+      `;
+        }
+
+        function renderPanelCard(act) {
+            const duration = getDurationDays(act.start, act.end);
+            return `
+        <button type="button" onclick="openActivityModal('${act.id}')" class="w-full text-left bg-surface border border-border rounded-lg p-md hover:border-border-strong transition-colors duration-state-change flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-sm w-full">
+            <span class="text-title-sm text-on-surface">${act.title}</span>
+            <span class="px-sm py-0.5 rounded-full text-label-sm shrink-0 ${STATUS_STYLES[act.status]}">${act.status}</span>
+          </div>
+          <div class="flex items-center justify-between text-label-md text-muted-text w-full tabular-nums">
+            <span>${formatShortDateID(act.start)} – ${formatShortDateID(act.end)}</span>
+            <span class="font-mono text-mono-sm">${duration} hari</span>
+          </div>
+        </button>
+      `;
+        }
+
+        function openActivityModal(id) {
+            const act = allActivities.find(a => a.id === id);
+            if (!act) return;
+            document.getElementById('modal-code').textContent = act.id;
+            const badge = document.getElementById('modal-status-badge');
+            badge.className = `text-label-sm px-sm py-xs rounded-full ${STATUS_STYLES[act.status]}`;
+            badge.textContent = act.status;
+            document.getElementById('modal-title').textContent = act.title;
+            document.getElementById('modal-start').textContent = formatShortDateID(act.start);
+            document.getElementById('modal-end').textContent = formatShortDateID(act.end);
+            document.getElementById('modal-duration').textContent = `${getDurationDays(act.start, act.end)} hari`;
+            document.getElementById('modal-description').textContent = act.description;
+            document.getElementById('activity-modal').showModal();
+        }
+
+        function selectDate(iso) {
+            selectedDateStr = iso;
+            renderAll();
+            if (window.innerWidth < 1280) toggleDetailDrawer(true);
+        }
+
+        function navigateMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            const select = document.getElementById('month-year-select');
+            const val = `${currentYear}-${currentMonth}`;
+            if ([...select.options].some(o => o.value === val)) select.value = val;
+            renderAll();
+        }
+
+        function onMonthSelect(val) {
+            const [y, m] = val.split('-').map(Number);
+            currentYear = y; currentMonth = m;
+            renderAll();
+        }
+
+        function goToToday() {
+            currentYear = 2026; currentMonth = 11; selectedDateStr = TODAY_STR;
+            document.getElementById('month-year-select').value = '2026-11';
+            renderAll();
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.className = btn.dataset.view === mode
+                    ? 'view-btn px-md py-xs rounded-sm bg-soft-green text-on-soft-green text-label-lg'
+                    : 'view-btn px-md py-xs rounded-sm text-muted-text hover:text-on-surface text-label-lg';
+            });
+            renderAll();
+        }
+
+        function openGoogleForm() {
+            showToast('Membuka Google Form pengajuan agenda baru...');
+            window.open('https://docs.google.com/forms/', '_blank', 'noopener,noreferrer');
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            sidebar.classList.toggle('-translate-x-full', !open);
+            backdrop.classList.toggle('hidden', !open);
+        }
+
+        function toggleDetailDrawer(open) {
+            const panel = document.getElementById('daily-panel');
+            const backdrop = document.getElementById('detail-backdrop');
+            panel.classList.toggle('hidden', !open);
+            panel.classList.toggle('flex', open);
+            backdrop.classList.toggle('hidden', !open);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('inline-flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('inline-flex');
+            }, 3200);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initProfileHeader();
+            renderAll();
+        });
+    </script>
+
+
+</body>
+
+</html>

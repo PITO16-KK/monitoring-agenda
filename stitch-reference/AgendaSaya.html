@@ -1,0 +1,1036 @@
+<!-- RISET — Agenda Saya -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISET — Agenda Saya | PT Pupuk Kujang</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#215C46',
+                        'on-primary': '#FFFFFF',
+                        'primary-hover': '#12503B',
+                        'primary-deep': '#163F31',
+                        'primary-deep-surface': '#1D4D3C',
+                        'primary-deep-border': '#2B624E',
+                        'soft-green': '#E4F0E8',
+                        'on-soft-green': '#12503B',
+                        'background': '#F5F7F6',
+                        'on-background': '#24332D',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#24332D',
+                        'surface-subtle': '#F5F7F6',
+                        'on-surface-subtle': '#53625A',
+                        'surface-hover': '#EAF3EC',
+                        'secondary-text': '#819087',
+                        'muted-text': '#53625A',
+                        'border': '#E2E8E4',
+                        'border-strong': '#BBCAC0',
+                        'weekend-bg': '#F8FAF9',
+                        'soft-blue': '#D8E2FF',
+                        'on-soft-blue': '#002E6A',
+                        'soft-blue-border': '#ADC6FF',
+                        'soft-amber': '#FFEDE3',
+                        'on-soft-amber': '#6E3900',
+                        'soft-amber-border': '#FFDCC3',
+                        'soft-lavender': '#EADDFF',
+                        'on-soft-lavender': '#3F008E',
+                        'soft-lavender-border': '#D2BBFF',
+                        'soft-green-border': '#B4CCBF',
+                        'status-pending': '#F0F3F1',
+                        'on-status-pending': '#3C4A42',
+                        'status-progress': '#D8E2FF',
+                        'on-status-progress': '#002E6A',
+                        'status-done': '#E4F0E8',
+                        'on-status-done': '#12503B',
+                        'error': '#BA1A1A',
+                        'on-error': '#FFFFFF',
+                    },
+                    borderRadius: {
+                        'sm': '6px',
+                        'DEFAULT': '8px',
+                        'md': '10px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'xs': '4px',
+                        'sm': '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                    },
+                    fontFamily: {
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'mono': ['"Red Hat Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+                        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+                        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+                        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '200ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@500&amp;display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        dialog::backdrop {
+            background-color: rgba(36, 51, 45, 0.35);
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface font-body antialiased selection:bg-soft-green selection:text-on-soft-green">
+
+    <!-- App Shell -->
+    <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/30 hidden lg:hidden"
+            onclick="toggleSidebar(false)"></div>
+
+        <!-- Left Navigation Sidebar (Reused verbatim from Kalender Kegiatan) -->
+        <aside id="left-sidebar"
+            class="fixed inset-y-0 left-0 z-40 w-60 bg-surface border-r border-border flex flex-col justify-between transform -translate-x-full transition-transform duration-surface-enter ease-surface-enter lg:static lg:translate-x-0 lg:min-h-[1024px] shrink-0"
+            data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+            <div class="flex flex-col">
+                <!-- Brand Header -->
+                <div class="px-xl py-lg border-b border-border flex items-center justify-between">
+                    <div class="flex items-center gap-md">
+                        <div
+                            class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                            <i data-lucide="sprout" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="title-md"
+                                class="font-headline text-title-md text-on-surface leading-tight">RISET</span>
+                            <span data-design-text-token="label-md"
+                                class="text-label-md text-muted-text leading-tight">Activity Calendar</span>
+                        </div>
+                    </div>
+                    <button type="button" class="lg:hidden p-xs rounded text-muted-text hover:bg-surface-subtle"
+                        aria-label="Tutup menu" onclick="toggleSidebar(false)">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Primary CTA -->
+                <div class="px-lg pt-lg pb-md">
+                    <button data-component-id="button-with-icon" data-component-type="button"
+                        data-component-variant="with-icon" type="button" onclick="openGoogleForm()"
+                        class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg">Tambah Agenda</span>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav aria-label="Navigasi utama" class="px-md py-sm flex flex-col gap-xs">
+                    <a href="../kalender-kegiatan/KalenderKegiatan.html"
+                        class="w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Kalender Kegiatan</span>
+                    </a>
+                    <a href="AgendaSaya.html" aria-current="page"
+                        class="w-full flex items-center justify-between gap-md px-md py-sm rounded bg-soft-green text-on-soft-green transition-colors duration-state-change text-left">
+                        <span class="flex items-center gap-md">
+                            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
+                            <span data-design-text-token="label-lg" class="text-label-lg">Agenda Saya</span>
+                        </span>
+                        <span id="nav-my-count" data-design-text-token="label-sm"
+                            class="text-label-sm px-xs py-0.5 rounded-full bg-surface text-on-soft-green tabular-nums">5</span>
+                    </a>
+                    <button type="button" onclick="applyQuickFilter(&#39;Selesai&#39;)"
+                        class="w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Riwayat Kegiatan</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById(&#39;directory-modal&#39;).showModal()"
+                        class="w-full flex items-center gap-md px-md py-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change text-left">
+                        <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                        <span data-design-text-token="body-sm" class="text-body-sm">Daftar Pegawai</span>
+                    </button>
+                </nav>
+
+                <!-- Department Info Note -->
+                <div class="mx-lg mt-lg p-md rounded-lg bg-surface-subtle border border-border">
+                    <p data-design-text-token="label-sm" class="text-label-sm text-on-surface mb-xs">PT Pupuk Kujang</p>
+                    <p data-design-text-token="label-md" class="text-label-md text-muted-text">Departemen Riset • Ruang
+                        kerja pribadi pegawai.</p>
+                </div>
+            </div>
+
+            <!-- Bottom User Profile -->
+            <div class="p-lg border-t border-border flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-md min-w-0">
+                    <div
+                        class="w-9 h-9 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center shrink-0">
+                        <span data-design-text-token="label-sm" class="text-label-sm">FA</span>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                        <span data-design-text-token="title-sm"
+                            class="text-title-sm text-on-surface truncate">Farhan</span>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text truncate">Peneliti
+                            Riset</span>
+                    </div>
+                </div>
+                <button type="button" onclick="showToast(&#39;Sesi simulasi aktif sebagai Farhan.&#39;)" title="Keluar"
+                    aria-label="Keluar"
+                    class="p-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="flex-1 flex flex-col min-w-0">
+
+            <!-- Main Header -->
+            <header
+                class="sticky top-0 z-20 bg-surface border-b border-border px-lg lg:px-2xl py-md flex items-center justify-between gap-lg">
+                <div class="flex items-center gap-md min-w-0">
+                    <button type="button"
+                        class="lg:hidden p-sm rounded border border-border text-muted-text hover:bg-surface-subtle"
+                        aria-label="Buka menu navigasi" onclick="toggleSidebar(true)">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                    <div class="flex flex-col min-w-0">
+                        <h1 data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-on-surface truncate">Agenda Saya</h1>
+                        <p data-design-text-token="body-sm" class="text-body-sm text-muted-text truncate">Kelola dan
+                            pantau progres pekerjaan Anda.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-md shrink-0">
+                    <button data-component-id="button-with-icon" data-component-type="button"
+                        data-component-variant="with-icon" type="button" onclick="openGoogleForm()"
+                        class="inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+                        <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                        <span data-design-text-token="label-lg" class="text-label-lg whitespace-nowrap">Tambah
+                            Agenda</span>
+                    </button>
+
+                    <!-- Notification Bell -->
+                    <div class="relative">
+                        <button id="btn-notif" type="button" onclick="toggleNotifications()" aria-label="Notifikasi"
+                            class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-border bg-surface text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                            <i data-lucide="bell" class="w-4 h-4"></i>
+                            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot"
+                                role="status" aria-label="Notifikasi baru"
+                                class="w-2 h-2 rounded-full bg-primary absolute top-1.5 right-1.5"></span>
+                        </button>
+                        <div id="notif-popover"
+                            class="hidden absolute right-0 mt-sm w-80 bg-surface border border-border rounded-lg p-lg shadow-lg z-30">
+                            <div class="flex items-center justify-between pb-sm border-b border-border mb-sm">
+                                <span data-design-text-token="title-sm" class="text-title-sm text-on-surface">Pengingat
+                                    Agenda</span>
+                                <span data-design-text-token="label-md" class="text-label-md text-primary">2 melewati
+                                    target</span>
+                            </div>
+                            <div class="flex flex-col gap-sm">
+                                <div class="p-sm rounded bg-surface-subtle">
+                                    <p data-design-text-token="body-sm" class="text-body-sm text-on-surface">
+                                        <strong>Evaluasi Data Penelitian</strong> melewati target 3 Des 2026.</p>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Status: Dalam Proses</span>
+                                </div>
+                                <div class="p-sm rounded bg-surface-subtle">
+                                    <p data-design-text-token="body-sm" class="text-body-sm text-on-surface">
+                                        <strong>Penyusunan Laporan Riset</strong> melewati target 4 Des 2026.</p>
+                                    <span data-design-text-token="label-md"
+                                        class="text-label-md text-muted-text">Status: Dalam Proses</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Header Employee Profile -->
+                    <div class="hidden sm:flex items-center gap-sm pl-md border-l border-border">
+                        <div
+                            class="w-8 h-8 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center">
+                            <span data-design-text-token="label-sm" class="text-label-sm">FA</span>
+                        </div>
+                        <div class="flex flex-col">
+                            <span data-design-text-token="label-lg"
+                                class="text-label-lg text-on-surface leading-tight">Farhan</span>
+                            <span data-design-text-token="label-md"
+                                class="text-label-md text-muted-text leading-tight">Login aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="flex-1 flex flex-col gap-lg p-lg lg:p-2xl min-w-0 max-w-[1440px] w-full mx-auto">
+
+                <!-- Personal Summary Strip -->
+                <section aria-label="Ringkasan Agenda Pribadi"
+                    class="bg-surface border border-border rounded-lg px-lg py-md grid grid-cols-2 sm:grid-cols-4 gap-md items-center">
+                    <div
+                        class="flex items-center justify-between sm:justify-start gap-md sm:border-r sm:border-border sm:pr-lg">
+                        <span data-design-text-token="body-sm" class="text-body-sm text-muted-text">Total Agenda</span>
+                        <span id="stat-total" data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-on-surface tabular-nums">8</span>
+                    </div>
+                    <div
+                        class="flex items-center justify-between sm:justify-start gap-md sm:border-r sm:border-border sm:pr-lg">
+                        <span class="inline-flex items-center gap-xs">
+                            <span class="w-2 h-2 rounded-full bg-on-soft-amber"></span>
+                            <span data-design-text-token="body-sm" class="text-body-sm text-muted-text">Belum
+                                Dimulai</span>
+                        </span>
+                        <span id="stat-pending" data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-on-surface tabular-nums">3</span>
+                    </div>
+                    <div
+                        class="flex items-center justify-between sm:justify-start gap-md sm:border-r sm:border-border sm:pr-lg">
+                        <span class="inline-flex items-center gap-xs">
+                            <span class="w-2 h-2 rounded-full bg-on-soft-blue"></span>
+                            <span data-design-text-token="body-sm" class="text-body-sm text-muted-text">Dalam
+                                Proses</span>
+                        </span>
+                        <span id="stat-progress" data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-on-surface tabular-nums">2</span>
+                    </div>
+                    <div class="flex items-center justify-between sm:justify-start gap-md">
+                        <span class="inline-flex items-center gap-xs">
+                            <span class="w-2 h-2 rounded-full bg-primary"></span>
+                            <span data-design-text-token="body-sm" class="text-body-sm text-muted-text">Selesai</span>
+                        </span>
+                        <span id="stat-done" data-design-text-token="headline-md"
+                            class="font-headline text-headline-md text-primary tabular-nums">3</span>
+                    </div>
+                </section>
+
+                <!-- Filter Tabs & Controls Toolbar -->
+                <section aria-label="Filter dan Pencarian Agenda"
+                    class="flex flex-col xl:flex-row xl:items-center justify-between gap-md">
+                    <!-- Status Filter Tabs -->
+                    <div class="inline-flex flex-wrap items-center bg-surface border border-border rounded-lg p-1 gap-xs"
+                        role="tablist" aria-label="Filter status agenda">
+                        <button type="button" role="tab" data-status-tab="all" onclick="setStatusTab(&#39;all&#39;)"
+                            class="status-tab px-md py-xs rounded bg-soft-green text-on-soft-green text-label-lg transition-colors duration-state-change">Semua
+                            Agenda</button>
+                        <button type="button" role="tab" data-status-tab="Belum Dimulai"
+                            onclick="setStatusTab(&#39;Belum Dimulai&#39;)"
+                            class="status-tab px-md py-xs rounded text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change">Belum
+                            Dimulai</button>
+                        <button type="button" role="tab" data-status-tab="Dalam Proses"
+                            onclick="setStatusTab(&#39;Dalam Proses&#39;)"
+                            class="status-tab px-md py-xs rounded text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change">Dalam
+                            Proses</button>
+                        <button type="button" role="tab" data-status-tab="Selesai"
+                            onclick="setStatusTab(&#39;Selesai&#39;)"
+                            class="status-tab px-md py-xs rounded text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change">Selesai</button>
+                    </div>
+
+                    <!-- Search, Date Range, Sort, View Switcher -->
+                    <div class="flex flex-wrap items-center gap-sm">
+                        <div class="relative flex-1 sm:flex-initial">
+                            <i data-lucide="search"
+                                class="w-4 h-4 text-muted-text absolute left-md top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input id="search-input" type="search" placeholder="Cari agenda saya..."
+                                oninput="renderActivities()"
+                                class="w-full sm:w-56 pl-3xl pr-md py-sm rounded border border-border bg-surface text-body-sm text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary">
+                        </div>
+
+                        <select id="date-range-filter" aria-label="Filter rentang tanggal" onchange="renderActivities()"
+                            class="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-md pr-3xl focus:border-primary focus:ring-primary cursor-pointer">
+                            <option value="all">Semua Periode</option>
+                            <option value="2026-12">Desember 2026</option>
+                            <option value="2026-11">November 2026</option>
+                        </select>
+
+                        <select id="sort-select" aria-label="Urutkan berdasarkan" onchange="renderActivities()"
+                            class="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-md pr-3xl focus:border-primary focus:ring-primary cursor-pointer">
+                            <option value="deadline-asc">Target Selesai (Terdekat)</option>
+                            <option value="deadline-desc">Target Selesai (Terlama)</option>
+                            <option value="start-asc">Tanggal Mulai (Terawal)</option>
+                        </select>
+
+                        <!-- Optional List / Calendar Switcher -->
+                        <div class="inline-flex items-center bg-surface border border-border rounded p-0.5" role="group"
+                            aria-label="Mode tampilan">
+                            <button type="button" data-view="list" onclick="setViewMode(&#39;list&#39;)"
+                                aria-label="Tampilan daftar"
+                                class="view-mode-btn px-sm py-xs rounded-sm bg-soft-green text-on-soft-green inline-flex items-center gap-xs text-label-md">
+                                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                                <span>Daftar</span>
+                            </button>
+                            <button type="button" data-view="calendar" onclick="setViewMode(&#39;calendar&#39;)"
+                                aria-label="Tampilan kalender"
+                                class="view-mode-btn px-sm py-xs rounded-sm text-muted-text hover:text-on-surface inline-flex items-center gap-xs text-label-md">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                <span>Kalender</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activity Table / Mini Calendar Container -->
+                <section id="activities-container" aria-label="Daftar Agenda Saya"
+                    class="bg-surface border border-border rounded-lg overflow-hidden flex-1 flex flex-col">
+                    <!-- Rendered dynamically by JS -->
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Right-Side Activity Detail & Status Drawer -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-on-surface/30 hidden" onclick="closeDetailDrawer()"></div>
+    <aside id="detail-drawer" aria-label="Detail Agenda"
+        class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-surface border-l border-border shadow-xl flex flex-col transform translate-x-full transition-transform duration-surface-enter ease-surface-enter">
+        <header class="px-2xl py-lg border-b border-border flex items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+                <span id="drawer-id" data-design-text-token="mono-sm"
+                    class="font-mono text-mono-sm text-muted-text">AGD-2026-001</span>
+                <h2 id="drawer-title" data-design-text-token="headline-md"
+                    class="font-headline text-headline-md text-on-surface">Detail Agenda</h2>
+            </div>
+            <button type="button" onclick="closeDetailDrawer()" aria-label="Tutup panel"
+                class="inline-flex items-center justify-center w-8 h-8 rounded border border-border text-muted-text hover:bg-surface-subtle">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-2xl flex flex-col gap-xl">
+            <!-- PIC & Current Status -->
+            <div class="flex items-center justify-between gap-md">
+                <div class="flex items-center gap-sm">
+                    <div
+                        class="w-9 h-9 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center shrink-0">
+                        <span data-design-text-token="label-sm" class="text-label-sm">FA</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span data-design-text-token="title-sm" class="text-title-sm text-on-surface">Farhan</span>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text">Peneliti Riset
+                            (PIC)</span>
+                    </div>
+                </div>
+                <div id="drawer-status-badge"></div>
+            </div>
+
+            <!-- Description (Read-only) -->
+            <div class="flex flex-col gap-xs">
+                <span data-design-text-token="label-md" class="text-label-md text-muted-text">Deskripsi Kegiatan</span>
+                <p id="drawer-description" data-design-text-token="body-md"
+                    class="text-body-md text-on-surface bg-surface-subtle border border-border rounded-lg p-md"></p>
+            </div>
+
+            <!-- Dates & Duration (Read-only submitted info) -->
+            <div class="grid grid-cols-2 gap-md p-lg rounded-lg bg-surface-subtle border border-border">
+                <div>
+                    <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Tanggal
+                        Mulai</span>
+                    <span id="drawer-start" data-design-text-token="title-sm"
+                        class="text-title-sm text-on-surface tabular-nums"></span>
+                </div>
+                <div>
+                    <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Target
+                        Selesai</span>
+                    <span id="drawer-end" data-design-text-token="title-sm"
+                        class="text-title-sm text-on-surface tabular-nums"></span>
+                </div>
+                <div>
+                    <span data-design-text-token="label-md" class="text-label-md text-muted-text block">Durasi</span>
+                    <span id="drawer-duration" data-design-text-token="mono-sm"
+                        class="font-mono text-mono-sm text-on-surface tabular-nums"></span>
+                </div>
+                <div id="drawer-actual-wrap" class="hidden">
+                    <span data-design-text-token="label-md" class="text-label-md text-primary block">Tanggal Selesai
+                        Aktual</span>
+                    <span id="drawer-actual" data-design-text-token="title-sm"
+                        class="text-title-sm text-primary tabular-nums"></span>
+                </div>
+            </div>
+
+            <!-- Last Updated & Read-only notice -->
+            <div class="flex items-center justify-between gap-sm text-muted-text border-t border-b border-border py-md">
+                <span class="inline-flex items-center gap-xs">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                    <span id="drawer-updated" data-design-text-token="label-md" class="text-label-md">Diperbarui 4 Des
+                        2026</span>
+                </span>
+                <span class="inline-flex items-center gap-xs">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span data-design-text-token="label-md" class="text-label-md">Data asli terkunci</span>
+                </span>
+            </div>
+
+            <!-- Editable Status Control -->
+            <div class="flex flex-col gap-sm">
+                <label for="drawer-status-select" data-design-text-token="label-lg"
+                    class="text-label-lg text-on-surface">Perbarui Status Pekerjaan</label>
+                <select id="drawer-status-select"
+                    class="w-full rounded border border-border bg-surface text-body-md text-on-surface px-md py-sm focus:border-primary focus:ring-primary">
+                    <option value="Belum Dimulai">Belum Dimulai</option>
+                    <option value="Dalam Proses">Dalam Proses</option>
+                    <option value="Selesai">Selesai</option>
+                </select>
+                <p data-design-text-token="label-md" class="text-label-md text-muted-text">Mengubah status menjadi
+                    Selesai akan mencatat tanggal selesai aktual secara otomatis.</p>
+            </div>
+        </div>
+
+        <footer class="px-2xl py-lg border-t border-border bg-surface-subtle flex items-center justify-end gap-sm">
+            <button type="button" onclick="closeDetailDrawer()"
+                class="px-lg py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+                <span data-design-text-token="label-lg" class="text-label-lg">Batal</span>
+            </button>
+            <button type="button" onclick="saveDrawerStatus()"
+                class="px-lg py-sm rounded bg-primary text-on-primary hover:bg-primary-hover">
+                <span data-design-text-token="label-lg" class="text-label-lg">Simpan Perubahan</span>
+            </button>
+        </footer>
+    </aside>
+
+    <!-- Employee Directory Modal -->
+    <dialog id="directory-modal" aria-labelledby="dir-title"
+        class="w-full max-w-md rounded-xl bg-surface border border-border p-2xl text-on-surface shadow-xl">
+        <header class="flex items-center justify-between pb-md border-b border-border mb-lg">
+            <div>
+                <h2 id="dir-title" data-design-text-token="headline-md"
+                    class="font-headline text-headline-md text-on-surface">Daftar Pegawai Riset</h2>
+                <p data-design-text-token="body-sm" class="text-body-sm text-muted-text">Departemen Riset PT Pupuk
+                    Kujang</p>
+            </div>
+            <button type="button" onclick="document.getElementById(&#39;directory-modal&#39;).close()"
+                aria-label="Tutup"
+                class="w-8 h-8 rounded border border-border flex items-center justify-center text-muted-text hover:bg-surface-subtle">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </header>
+        <div class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between p-md rounded-lg border border-border bg-surface-subtle/40">
+                <div class="flex items-center gap-md">
+                    <span
+                        class="w-8 h-8 rounded-full bg-soft-green text-on-soft-green border border-soft-green-border flex items-center justify-center text-label-sm">FA</span>
+                    <div>
+                        <p class="text-title-sm text-on-surface">Farhan (Anda)</p>
+                        <p class="text-label-md text-muted-text">Peneliti Agronomi</p>
+                    </div>
+                </div>
+                <span class="text-label-md text-primary">Aktif</span>
+            </div>
+            <div class="flex items-center justify-between p-md rounded-lg border border-border bg-surface-subtle/40">
+                <div class="flex items-center gap-md">
+                    <span
+                        class="w-8 h-8 rounded-full bg-soft-blue text-on-soft-blue border border-soft-blue-border flex items-center justify-center text-label-sm">BN</span>
+                    <div>
+                        <p class="text-title-sm text-on-surface">Bu Nelen</p>
+                        <p class="text-label-md text-muted-text">Kepala Sub-Lab Panen</p>
+                    </div>
+                </div>
+                <a href="../kalender-kegiatan/KalenderKegiatan.html"
+                    class="text-label-lg text-primary hover:underline">Kalender</a>
+            </div>
+            <div class="flex items-center justify-between p-md rounded-lg border border-border bg-surface-subtle/40">
+                <div class="flex items-center gap-md">
+                    <span
+                        class="w-8 h-8 rounded-full bg-soft-amber text-on-soft-amber border border-soft-amber-border flex items-center justify-center text-label-sm">PT</span>
+                    <div>
+                        <p class="text-title-sm text-on-surface">Pak Tardi</p>
+                        <p class="text-label-md text-muted-text">Koordinator Greenhouse</p>
+                    </div>
+                </div>
+                <a href="../kalender-kegiatan/KalenderKegiatan.html"
+                    class="text-label-lg text-primary hover:underline">Kalender</a>
+            </div>
+            <div class="flex items-center justify-between p-md rounded-lg border border-border bg-surface-subtle/40">
+                <div class="flex items-center gap-md">
+                    <span
+                        class="w-8 h-8 rounded-full bg-soft-lavender text-on-soft-lavender border border-soft-lavender-border flex items-center justify-center text-label-sm">PG</span>
+                    <div>
+                        <p class="text-title-sm text-on-surface">Pak Gunes</p>
+                        <p class="text-label-md text-muted-text">Analis Anggaran Riset</p>
+                    </div>
+                </div>
+                <a href="../kalender-kegiatan/KalenderKegiatan.html"
+                    class="text-label-lg text-primary hover:underline">Kalender</a>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Success Toast -->
+    <div id="toast" role="status" aria-live="polite"
+        class="fixed bottom-2xl right-2xl z-50 hidden items-center gap-sm px-lg py-md rounded-lg bg-primary text-on-primary shadow-lg">
+        <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+        <span id="toast-message" data-design-text-token="label-lg" class="text-label-lg">Status agenda berhasil
+            diperbarui.</span>
+    </div>
+
+    <script>
+        // Simulated reference date (5 Des 2026) so unfinished Dec 3 & Dec 4 tasks demonstrate the subtle overdue indicator
+        const SIMULATED_TODAY = '2026-12-05';
+
+        const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        let myActivities = [
+            {
+                id: 'AGD-2026-001',
+                title: 'Penyusunan Laporan Riset',
+                start: '2026-12-01',
+                end: '2026-12-04',
+                status: 'Dalam Proses',
+                actualEnd: null,
+                updatedAt: '4 Des 2026, 14:20',
+                description: 'Penyusunan draf akhir laporan uji coba formulasi pupuk organik NPK untuk kuartal IV.'
+            },
+            {
+                id: 'AGD-2026-002',
+                title: 'Rekapitulasi Data Tanaman',
+                start: '2026-12-07',
+                end: '2026-12-10',
+                status: 'Belum Dimulai',
+                actualEnd: null,
+                updatedAt: '1 Des 2026, 09:15',
+                description: 'Kompilasi tinggi tanaman, jumlah anakan, dan indeks klorofil daun dari lahan uji B2.'
+            },
+            {
+                id: 'AGD-2026-003',
+                title: 'Analisis Hasil Penelitian',
+                start: '2026-12-09',
+                end: '2026-12-12',
+                status: 'Belum Dimulai',
+                actualEnd: null,
+                updatedAt: '1 Des 2026, 09:30',
+                description: 'Pengolahan data statistik ANOVA terhadap respons pertumbuhan varietas padi pada tiga dosis perlakuan.'
+            },
+            {
+                id: 'AGD-2026-004',
+                title: 'Penyusunan Dokumentasi',
+                start: '2026-12-14',
+                end: '2026-12-16',
+                status: 'Belum Dimulai',
+                actualEnd: null,
+                updatedAt: '2 Des 2026, 10:05',
+                description: 'Dokumentasi SOP pengujian laboratorium dan arsip foto perkembangan sampel tanaman.'
+            },
+            {
+                id: 'AGD-2026-005',
+                title: 'Evaluasi Data Penelitian',
+                start: '2026-12-01',
+                end: '2026-12-03',
+                status: 'Dalam Proses',
+                actualEnd: null,
+                updatedAt: '3 Des 2026, 16:40',
+                description: 'Verifikasi ulang anomali kadar nitrogen pada sampel tanah minggu kedua.'
+            },
+            {
+                id: 'AGD-2026-006',
+                title: 'Rekapitulasi Data Bulanan',
+                start: '2026-11-25',
+                end: '2026-11-30',
+                status: 'Selesai',
+                actualEnd: '2026-11-30',
+                updatedAt: '30 Nov 2026, 15:50',
+                description: 'Rekapitulasi seluruh log aktivitas penelitian bulan November untuk laporan pimpinan.'
+            },
+            {
+                id: 'AGD-2026-007',
+                title: 'Rapat Koordinasi Riset',
+                start: '2026-11-27',
+                end: '2026-11-27',
+                status: 'Selesai',
+                actualEnd: '2026-11-27',
+                updatedAt: '27 Nov 2026, 13:00',
+                description: 'Paparan progres uji multilokasi bersama kepala departemen dan koordinator greenhouse.'
+            },
+            {
+                id: 'AGD-2026-008',
+                title: 'Penyusunan Data Observasi',
+                start: '2026-11-23',
+                end: '2026-11-26',
+                status: 'Selesai',
+                actualEnd: '2026-11-26',
+                updatedAt: '26 Nov 2026, 16:10',
+                description: 'Input data observasi harian kelembapan dan serapan hara ke basis data riset.'
+            }
+        ];
+
+        let activeStatusTab = 'all';
+        let currentViewMode = 'list';
+        let activeDrawerId = null;
+
+        function parseDate(str) {
+            const [y, m, d] = str.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function formatShortDate(str) {
+            const d = parseDate(str);
+            return `${d.getDate()} ${MONTH_SHORT[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function getDurationDays(startStr, endStr) {
+            return Math.round((parseDate(endStr) - parseDate(startStr)) / 86400000) + 1;
+        }
+
+        function isOverdue(act) {
+            return act.status !== 'Selesai' && act.end < SIMULATED_TODAY;
+        }
+
+        function getStatusBadgeHTML(status) {
+            if (status === 'Belum Dimulai') {
+                return `<span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-soft-amber text-on-soft-amber text-label-sm whitespace-nowrap">Belum Dimulai</span>`;
+            }
+            if (status === 'Dalam Proses') {
+                return `<span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-soft-blue text-on-soft-blue text-label-sm whitespace-nowrap">Dalam Proses</span>`;
+            }
+            return `<span data-design-text-token="label-sm" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-soft-green text-on-soft-green text-label-sm whitespace-nowrap"><i data-lucide="check" class="w-3 h-3"></i>Selesai</span>`;
+        }
+
+        function updateSummary() {
+            const total = myActivities.length;
+            const pending = myActivities.filter(a => a.status === 'Belum Dimulai').length;
+            const progress = myActivities.filter(a => a.status === 'Dalam Proses').length;
+            const done = myActivities.filter(a => a.status === 'Selesai').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-progress').textContent = progress;
+            document.getElementById('stat-done').textContent = done;
+            document.getElementById('nav-my-count').textContent = pending + progress;
+        }
+
+        function getFilteredSortedActivities() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const period = document.getElementById('date-range-filter').value;
+            const sortBy = document.getElementById('sort-select').value;
+
+            let list = myActivities.filter(act => {
+                if (activeStatusTab !== 'all' && act.status !== activeStatusTab) return false;
+                if (period !== 'all' && !act.start.startsWith(period) && !act.end.startsWith(period)) return false;
+                if (query && !act.title.toLowerCase().includes(query) && !act.description.toLowerCase().includes(query)) return false;
+                return true;
+            });
+
+            list.sort((a, b) => {
+                if (sortBy === 'deadline-asc') return a.end.localeCompare(b.end);
+                if (sortBy === 'deadline-desc') return b.end.localeCompare(a.end);
+                return a.start.localeCompare(b.start);
+            });
+
+            return list;
+        }
+
+        function renderActivities() {
+            const container = document.getElementById('activities-container');
+            const query = document.getElementById('search-input').value.trim();
+
+            if (myActivities.length === 0) {
+                container.innerHTML = renderEmptyState('Belum ada agenda pribadi', 'Anda belum memiliki agenda kegiatan. Klik "+ Tambah Agenda" untuk mengajukan agenda baru melalui Google Form.');
+                lucide.createIcons();
+                return;
+            }
+
+            const list = getFilteredSortedActivities();
+
+            if (list.length === 0) {
+                if (query) {
+                    container.innerHTML = renderEmptyState('Agenda tidak ditemukan', `Tidak ada agenda yang cocok dengan pencarian "${query}".`);
+                } else {
+                    container.innerHTML = renderEmptyState('Tidak ada agenda pada status ini', `Belum ada agenda dengan status "${activeStatusTab}" pada periode yang dipilih.`);
+                }
+                lucide.createIcons();
+                return;
+            }
+
+            if (currentViewMode === 'calendar') {
+                renderPersonalMiniCalendar(container, list);
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = `
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="border-b border-border bg-surface-subtle">
+                <th class="px-lg py-md text-label-sm text-muted-text uppercase tracking-wide">Nama Kegiatan</th>
+                <th class="px-lg py-md text-label-sm text-muted-text uppercase tracking-wide">Tanggal Mulai</th>
+                <th class="px-lg py-md text-label-sm text-muted-text uppercase tracking-wide">Target Selesai</th>
+                <th class="px-lg py-md text-label-sm text-muted-text uppercase tracking-wide">Durasi</th>
+                <th class="px-lg py-md text-label-sm text-muted-text uppercase tracking-wide">Status</th>
+                <th class="px-lg py-md text-label-sm text-muted-text uppercase tracking-wide text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              ${list.map(act => {
+                const overdue = isOverdue(act);
+                const duration = getDurationDays(act.start, act.end);
+                return `
+                  <tr onclick="openDetailDrawer('${act.id}')" class="hover:bg-surface-subtle/60 transition-colors duration-state-change cursor-pointer">
+                    <td class="px-lg py-md">
+                      <div class="flex flex-col gap-xs">
+                        <span data-design-text-token="title-sm" class="text-title-sm text-on-surface">${act.title}</span>
+                        <span data-design-text-token="label-md" class="text-label-md text-muted-text line-clamp-1">${act.description}</span>
+                      </div>
+                    </td>
+                    <td class="px-lg py-md whitespace-nowrap">
+                      <span data-design-text-token="body-sm" class="text-body-sm text-on-surface tabular-nums">${formatShortDate(act.start)}</span>
+                    </td>
+                    <td class="px-lg py-md whitespace-nowrap">
+                      <div class="flex flex-col gap-xs">
+                        <span data-design-text-token="body-sm" class="text-body-sm text-on-surface tabular-nums">${formatShortDate(act.end)}</span>
+                        ${overdue ? `
+                          <span data-design-text-token="label-md" class="inline-flex items-center gap-xs text-label-md text-error">
+                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                            Melewati target
+                          </span>
+                        ` : ''}
+                      </div>
+                    </td>
+                    <td class="px-lg py-md whitespace-nowrap">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted-text tabular-nums">${duration} hari</span>
+                    </td>
+                    <td class="px-lg py-md whitespace-nowrap">
+                      ${getStatusBadgeHTML(act.status)}
+                    </td>
+                    <td class="px-lg py-md text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); openDetailDrawer('${act.id}')"
+                        class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-surface text-on-surface hover:bg-soft-green hover:text-on-soft-green hover:border-soft-green-border transition-colors duration-state-change"
+                      >
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                        <span data-design-text-token="label-md" class="text-label-md">Ubah Status</span>
+                      </button>
+                    </td>
+                  </tr>
+                `;
+            }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+            lucide.createIcons();
+        }
+
+        function renderPersonalMiniCalendar(container, list) {
+            container.innerHTML = `
+        <div class="p-lg border-b border-border bg-surface-subtle flex items-center justify-between">
+          <span data-design-text-token="title-sm" class="text-title-sm text-on-surface">Tampilan Linimasa Pribadi (${list.length} agenda)</span>
+          <a href="../kalender-kegiatan/KalenderKegiatan.html" class="text-label-lg text-primary hover:underline">Buka Kalender Penuh</a>
+        </div>
+        <div class="p-lg grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-md">
+          ${list.map(act => {
+                const overdue = isOverdue(act);
+                return `
+              <button type="button" onclick="openDetailDrawer('${act.id}')" class="text-left p-lg rounded-lg border border-border bg-surface hover:border-border-strong hover:bg-surface-subtle/50 flex flex-col gap-sm transition-colors duration-state-change">
+                <div class="flex items-start justify-between gap-sm">
+                  <span data-design-text-token="title-sm" class="text-title-sm text-on-surface">${act.title}</span>
+                  ${getStatusBadgeHTML(act.status)}
+                </div>
+                <p data-design-text-token="body-sm" class="text-body-sm text-muted-text line-clamp-2">${act.description}</p>
+                <div class="pt-sm border-t border-border flex items-center justify-between w-full">
+                  <span data-design-text-token="label-md" class="text-label-md text-muted-text tabular-nums">${formatShortDate(act.start)} – ${formatShortDate(act.end)}</span>
+                  ${overdue ? '<span class="text-label-md text-error">Melewati target</span>' : ''}
+                </div>
+              </button>
+            `;
+            }).join('')}
+        </div>
+      `;
+        }
+
+        function renderEmptyState(title, subtitle) {
+            return `
+        <div class="flex-1 flex flex-col items-center justify-center text-center py-3xl px-lg min-h-[340px]">
+          <div class="w-12 h-12 rounded-full bg-surface-subtle border border-border flex items-center justify-center text-muted-text mb-md">
+            <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+          </div>
+          <p data-design-text-token="title-md" class="text-title-md text-on-surface mb-xs">${title}</p>
+          <p data-design-text-token="body-sm" class="text-body-sm text-muted-text max-w-md mb-lg">${subtitle}</p>
+          <button type="button" onclick="resetFilters()" class="px-lg py-sm rounded border border-border bg-surface text-on-surface hover:bg-surface-subtle">
+            <span data-design-text-token="label-lg" class="text-label-lg">Reset Filter</span>
+          </button>
+        </div>
+      `;
+        }
+
+        function setStatusTab(status) {
+            activeStatusTab = status;
+            document.querySelectorAll('.status-tab').forEach(btn => {
+                if (btn.dataset.statusTab === status) {
+                    btn.className = 'status-tab px-md py-xs rounded bg-soft-green text-on-soft-green text-label-lg transition-colors duration-state-change';
+                } else {
+                    btn.className = 'status-tab px-md py-xs rounded text-muted-text hover:text-on-surface text-label-lg transition-colors duration-state-change';
+                }
+            });
+            renderActivities();
+        }
+
+        function applyQuickFilter(status) {
+            setStatusTab(status);
+            if (window.innerWidth < 1024) toggleSidebar(false);
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('date-range-filter').value = 'all';
+            setStatusTab('all');
+        }
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            document.querySelectorAll('.view-mode-btn').forEach(btn => {
+                if (btn.dataset.view === mode) {
+                    btn.className = 'view-mode-btn px-sm py-xs rounded-sm bg-soft-green text-on-soft-green inline-flex items-center gap-xs text-label-md';
+                } else {
+                    btn.className = 'view-mode-btn px-sm py-xs rounded-sm text-muted-text hover:text-on-surface inline-flex items-center gap-xs text-label-md';
+                }
+            });
+            renderActivities();
+        }
+
+        // --- Detail Drawer ---
+        function openDetailDrawer(id) {
+            const act = myActivities.find(a => a.id === id);
+            if (!act) return;
+            activeDrawerId = id;
+
+            document.getElementById('drawer-id').textContent = act.id;
+            document.getElementById('drawer-title').textContent = act.title;
+            document.getElementById('drawer-status-badge').innerHTML = getStatusBadgeHTML(act.status);
+            document.getElementById('drawer-description').textContent = act.description;
+            document.getElementById('drawer-start').textContent = formatShortDate(act.start);
+            document.getElementById('drawer-end').textContent = formatShortDate(act.end);
+            document.getElementById('drawer-duration').textContent = `${getDurationDays(act.start, act.end)} hari`;
+            document.getElementById('drawer-updated').textContent = `Diperbarui ${act.updatedAt}`;
+            document.getElementById('drawer-status-select').value = act.status;
+
+            const actualWrap = document.getElementById('drawer-actual-wrap');
+            if (act.actualEnd) {
+                document.getElementById('drawer-actual').textContent = formatShortDate(act.actualEnd);
+                actualWrap.classList.remove('hidden');
+            } else {
+                actualWrap.classList.add('hidden');
+            }
+
+            document.getElementById('drawer-backdrop').classList.remove('hidden');
+            document.getElementById('detail-drawer').classList.remove('translate-x-full');
+            lucide.createIcons();
+        }
+
+        function closeDetailDrawer() {
+            document.getElementById('detail-drawer').classList.add('translate-x-full');
+            document.getElementById('drawer-backdrop').classList.add('hidden');
+            activeDrawerId = null;
+        }
+
+        function saveDrawerStatus() {
+            if (!activeDrawerId) return;
+            const act = myActivities.find(a => a.id === activeDrawerId);
+            if (!act) return;
+
+            const newStatus = document.getElementById('drawer-status-select').value;
+            act.status = newStatus;
+            act.updatedAt = '5 Des 2026, Baru saja';
+            if (newStatus === 'Selesai' && !act.actualEnd) {
+                act.actualEnd = SIMULATED_TODAY;
+            } else if (newStatus !== 'Selesai') {
+                act.actualEnd = null;
+            }
+
+            closeDetailDrawer();
+            updateSummary();
+            renderActivities();
+            showToast('Status agenda berhasil diperbarui.');
+        }
+
+        function openGoogleForm() {
+            showToast('Membuka Google Form pengajuan agenda baru...');
+            window.open('https://docs.google.com/forms/', '_blank', 'noopener,noreferrer');
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notif-popover').classList.toggle('hidden');
+        }
+
+        function toggleSidebar(open) {
+            const sidebar = document.getElementById('left-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('inline-flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('inline-flex');
+            }, 3200);
+        }
+
+        document.addEventListener('click', (e) => {
+            const popover = document.getElementById('notif-popover');
+            const btn = document.getElementById('btn-notif');
+            if (popover && !popover.contains(e.target) && !btn.contains(e.target)) {
+                popover.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSummary();
+            renderActivities();
+            lucide.createIcons();
+        });
+    </script>
+
+
+</body>
+
+</html>
