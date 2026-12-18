@@ -221,10 +221,11 @@ export async function fetchAllFromGoogleSheets(): Promise<{
 export async function updateAgendaStatusInSheets(params: {
   agendaId: string;
   actorEmployeeId: string;
+  actorEmail?: string;
   status: AgendaStatus;
   documentationUrl?: string | null;
 }): Promise<{ ok: true; agenda: Agenda } | { ok: false; statusCode: number; error: string }> {
-  const { agendaId, actorEmployeeId, status, documentationUrl } = params;
+  const { agendaId, actorEmployeeId, actorEmail, status, documentationUrl } = params;
 
   if (!VALID_STATUSES.includes(status)) {
     return { ok: false, statusCode: 400, error: `Status tidak valid: ${status}` };
@@ -235,7 +236,10 @@ export async function updateAgendaStatusInSheets(params: {
   const snapshot = await fetchAllFromGoogleSheets();
 
   const actor = snapshot.employees.find((e) => e.id === actorEmployeeId && e.isActive);
-  if (!actor) {
+  if (
+    !actor ||
+    (actorEmail && actor.email.trim().toLowerCase() !== actorEmail.trim().toLowerCase())
+  ) {
     return { ok: false, statusCode: 403, error: 'Pegawai aktif tidak ditemukan atau tidak memiliki akses.' };
   }
 

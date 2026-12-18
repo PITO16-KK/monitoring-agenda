@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeftRight,
   Bell,
   CalendarDays,
   CheckCircle2,
@@ -11,6 +10,7 @@ import {
   Filter,
   History,
   Layers,
+  LogOut,
   Menu,
   Plus,
   RefreshCw,
@@ -20,10 +20,8 @@ import {
   X,
 } from 'lucide-react';
 import type { Agenda, AgendaStatus, BootstrapResponse, Employee, Section } from '@/types/agenda';
+import type { DirectorySnapshot } from '@/lib/directory';
 import {
-  DEFAULT_AGENDAS,
-  DEFAULT_EMPLOYEES,
-  DEFAULT_SECTIONS,
   formatDateISO,
   formatNowTimestampID,
   getInitials,
@@ -35,22 +33,26 @@ import {
 import CalendarGrid, { type ViewMode } from '@/components/CalendarGrid';
 import ActivityModal from '@/components/ActivityModal';
 import SectionsModal from '@/components/SectionsModal';
-import UserSwitchModal from '@/components/UserSwitchModal';
+import LogoutModal from '@/components/LogoutModal';
+import SessionExpiredModal from '@/components/SessionExpiredModal';
 
 type NavMode = 'kalender' | 'agenda-saya' | 'riwayat';
 
 const LOCAL_MOCK_KEY = 'riset_next_mock_agendas_v1';
 
-export default function CalendarApp() {
-  const [sections, setSections] = useState<Section[]>(DEFAULT_SECTIONS);
-  const [employees, setEmployees] = useState<Employee[]>(DEFAULT_EMPLOYEES);
-  const [agendas, setAgendas] = useState<Agenda[]>(DEFAULT_AGENDAS);
-  const [dataSource, setDataSource] = useState<'google-sheets' | 'mock'>('mock');
-  const [googleFormUrl, setGoogleFormUrl] = useState(
-    process.env.NEXT_PUBLIC_GOOGLE_FORM_URL || 'https://docs.google.com/forms/'
-  );
+interface CalendarAppProps {
+  initialUser: Employee;
+  initialSnapshot: DirectorySnapshot;
+}
 
-  const [currentUserId, setCurrentUserId] = useState<string>('emp-farhan');
+export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAppProps) {
+  const [sections, setSections] = useState<Section[]>(initialSnapshot.sections);
+  const [employees, setEmployees] = useState<Employee[]>(initialSnapshot.employees);
+  const [agendas, setAgendas] = useState<Agenda[]>(initialSnapshot.agendas);
+  const [dataSource, setDataSource] = useState<'google-sheets' | 'mock'>(initialSnapshot.source);
+  const [googleFormUrl, setGoogleFormUrl] = useState(initialSnapshot.googleFormUrl);
+
+  const [currentUser, setCurrentUser] = useState<Employee>(initialUser);
   const [currentYear, setCurrentYear] = useState<number>(2026);
   const [currentMonth, setCurrentMonth] = useState<number>(11); // December
   const [selectedDateStr, setSelectedDateStr] = useState<string>('2026-12-09');
@@ -64,7 +66,9 @@ export default function CalendarApp() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [sectionsModalOpen, setSectionsModalOpen] = useState(false);
-  const [userSwitchOpen, setUserSwitchOpen] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [sessionExpiredOpen, setSessionExpiredOpen] = useState(false);
   const [activeModalAgendaId, setActiveModalAgendaId] = useState<string | null>(null);
 
   const [isSyncing, setIsSyncing] = useState(false);
@@ -85,9 +89,18 @@ export default function CalendarApp() {
       setIsSyncing(true);
       try {
         const res = await fetch('/api/bootstrap', { cache: 'no-store' });
-        const data: BootstrapResponse = await res.json();
+        const data = (await res.json()) as BootstrapResponse & { code?: string; error?: string };
+
+        if (res.status === 401) {
+          setSessionExpiredOpen(true);
+          return;
+        }
+        if (res.status === 403) {
+          window.location.assign(`/login?denied=1&email=${encodeURIComponent(currentUser.email)}`);
+          return;
+        }
         if (!res.ok || !data.ok) {
-          throw new Error('Gagal mengambil data dari server.');
+          throw new Error(data.error || 'Gagal mengambil data dari server.');
         }
 
         setDataSource(data.source);
@@ -95,9 +108,9 @@ export default function CalendarApp() {
         if (Array.isArray(data.sections) && data.sections.length > 0) setSections(data.sections);
         if (Array.isArray(data.employees) && data.employees.length > 0) {
           setEmployees(data.employees);
-          setCurrentUserId((prev) =>
-            data.employees.some((e) => e.id === prev) ? prev : data.employees[0].id
-          );
+        }
+        if (data.currentUser) {
+          setCurrentUser(data.currentUser);
         }
 
         if (data.source === 'google-sheets') {
@@ -135,12 +148,27 @@ export default function CalendarApp() {
         setIsSyncing(false);
       }
     },
-    [showToast]
+    [currentUser.email, showToast]
   );
 
   useEffect(() => {
-    syncBootstrap(false);
-  }, [syncBootstrap]);
+    if (initialSnapshot.source === 'mock') {
+      try {
+        const raw = localStorage.getItem(LOCAL_MOCK_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setAgendas(parsed);
+          }
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+    if (initialSnapshot.warning) {
+      showToast(initialSnapshot.warning);
+    }
+  }, [initialSnapshot.source, initialSnapshot.warning, showToast]);
 
   // Close notification popover on outside click
   useEffect(() => {
@@ -171,13 +199,8 @@ export default function CalendarApp() {
     [employees]
   );
 
-  const currentUser = useMemo(
-    () => getEmployeeById(currentUserId) || employees[0],
-    [currentUserId, employees, getEmployeeById]
-  );
-
   const currentUserSection = useMemo(
-    () => getSectionById(currentUser?.sectionId || ''),
+    () => getSectionById(currentUser.sectionId || ''),
     [currentUser, getSectionById]
   );
 
@@ -312,12 +335,15 @@ export default function CalendarApp() {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            actorEmployeeId: currentUser.id,
             status: newStatus,
             documentationUrl: docUrl,
           }),
         });
         const data = await res.json();
+        if (res.status === 401) {
+          setSessionExpiredOpen(true);
+          return;
+        }
         if (!res.ok || !data.ok) {
           throw new Error(data.error || 'Gagal menyimpan ke Google Sheets.');
         }
@@ -513,37 +539,32 @@ export default function CalendarApp() {
           </div>
         </div>
 
-        {/* Bottom Simulated Active User */}
+        {/* Bottom Authenticated User & Logout */}
         <div className="p-lg border-t border-border flex items-center justify-between gap-sm">
-          <button
-            type="button"
-            onClick={() => setUserSwitchOpen(true)}
-            title="Ganti simulasi pengguna aktif"
-            className="flex items-center gap-md min-w-0 text-left rounded p-xs -m-xs hover:bg-surface-subtle transition-colors duration-state-change flex-1"
-          >
+          <div className="flex items-center gap-md min-w-0 flex-1">
             <div
               className="w-9 h-9 rounded-full border flex items-center justify-center shrink-0"
               style={getSectionStyle(currentUserSection)}
             >
-              <span className="text-label-sm">{getInitials(currentUser?.name || 'U')}</span>
+              <span className="text-label-sm">{getInitials(currentUser.name || 'U')}</span>
             </div>
             <div className="flex flex-col min-w-0">
               <span className="text-title-sm text-on-surface truncate">
-                {currentUser?.name || 'Farhan'}
+                {currentUser.name}
               </span>
               <span className="text-label-md text-muted-text truncate">
                 {currentUserSection.name}
               </span>
             </div>
-          </button>
+          </div>
           <button
             type="button"
-            onClick={() => setUserSwitchOpen(true)}
-            title="Ganti simulasi pengguna aktif"
-            aria-label="Ganti simulasi pengguna aktif"
+            onClick={() => setLogoutModalOpen(true)}
+            title="Keluar dari akun"
+            aria-label="Keluar dari akun"
             className="p-sm rounded text-muted-text hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change shrink-0"
           >
-            <ArrowLeftRight className="w-4 h-4" />
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </aside>
@@ -628,18 +649,19 @@ export default function CalendarApp() {
             {/* Header Profile */}
             <button
               type="button"
-              onClick={() => setUserSwitchOpen(true)}
+              onClick={() => setLogoutModalOpen(true)}
+              title="Keluar dari akun"
               className="hidden sm:flex items-center gap-sm pl-md border-l border-border text-left hover:opacity-85 transition-opacity"
             >
               <div
                 className="w-8 h-8 rounded-full border flex items-center justify-center"
                 style={getSectionStyle(currentUserSection)}
               >
-                <span className="text-label-sm">{getInitials(currentUser?.name || 'U')}</span>
+                <span className="text-label-sm">{getInitials(currentUser.name || 'U')}</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-label-lg text-on-surface leading-tight">
-                  {currentUser?.name || 'Farhan'}
+                  {currentUser.name}
                 </span>
                 <span className="text-label-md text-muted-text leading-tight">
                   {currentUserSection.name} • Login aktif
@@ -839,19 +861,25 @@ export default function CalendarApp() {
         }}
       />
 
-      <UserSwitchModal
-        open={userSwitchOpen}
-        employees={employees}
-        agendas={agendas}
-        currentUserId={currentUserId}
-        getSectionById={getSectionById}
-        onSelectUser={(empId) => {
-          const emp = getEmployeeById(empId);
-          setCurrentUserId(empId);
-          setUserSwitchOpen(false);
-          if (emp) showToast(`Simulasi pengguna aktif diganti ke ${emp.name}.`);
+      <LogoutModal
+        open={logoutModalOpen}
+        userName={currentUser.name}
+        userEmail={currentUser.email}
+        isLoggingOut={isLoggingOut}
+        onClose={() => setLogoutModalOpen(false)}
+        onConfirmLogout={async () => {
+          setIsLoggingOut(true);
+          try {
+            await fetch('/api/auth/logout', { method: 'POST' });
+          } finally {
+            window.location.assign('/login');
+          }
         }}
-        onClose={() => setUserSwitchOpen(false)}
+      />
+
+      <SessionExpiredModal
+        open={sessionExpiredOpen}
+        onConfirmLogin={() => window.location.assign('/login')}
       />
 
       {/* Toast */}

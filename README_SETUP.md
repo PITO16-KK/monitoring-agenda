@@ -49,4 +49,5 @@ Buka http://localhost:3000 di browser.
    - `GOOGLE_SERVICE_ACCOUNT_EMAIL`
    - `GOOGLE_PRIVATE_KEY` *(paste persis termasuk `-----BEGIN PRIVATE KEY-----` sampai `-----END PRIVATE KEY-----`)*
    - `NEXT_PUBLIC_GOOGLE_FORM_URL`
+   - `AUTH_SESSION_SECRET` *(string acak untuk penandatanganan cookie sesi login pegawai)*
 4. Klik **Deploy** → selesai!

@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import {
+  getSessionCookieOptions,
+  isSecureRequest,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from '@/lib/auth-session';
+import { findActiveEmployeeById, normalizeEmail } from '@/lib/directory';
 import { isGoogleSheetsConfigured, updateAgendaStatusInSheets } from '@/lib/google-sheets';
+import { DEFAULT_EMPLOYEES } from '@/lib/mock-data';
 import type { AgendaStatus } from '@/types/agenda';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +16,27 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
+  const tokenResult = verifySessionToken(token);
+
+  if (!tokenResult.valid) {
+    const isExpired = tokenResult.reason === 'expired';
+    const res = NextResponse.json(
+      {
+        ok: false,
+        code: isExpired ? 'SESSION_EXPIRED' : 'UNAUTHORIZED',
+        error: isExpired
+          ? 'Sesi Anda telah berakhir. Silakan masuk kembali untuk melanjutkan.'
+          : 'Autentikasi diperlukan untuk memperbarui agenda.',
+      },
+      { status: 401 }
+    );
+    if (tokenResult.reason !== 'missing') {
+      res.cookies.set(SESSION_COOKIE_NAME, '', getSessionCookieOptions(0, isSecureRequest(req)));
+    }
+    return res;
+  }
+
   const { id } = await context.params;
   const agendaId = decodeURIComponent(id || '').trim();
 
@@ -16,7 +45,6 @@ export async function PATCH(
   }
 
   let body: {
-    actorEmployeeId?: string;
     status?: AgendaStatus;
     documentationUrl?: string | null;
   };
@@ -27,14 +55,23 @@ export async function PATCH(
     return NextResponse.json({ ok: false, error: 'Format body JSON tidak valid.' }, { status: 400 });
   }
 
-  if (!body.actorEmployeeId || !body.status) {
-    return NextResponse.json(
-      { ok: false, error: 'actorEmployeeId dan status wajib diisi.' },
-      { status: 400 }
-    );
+  if (!body.status) {
+    return NextResponse.json({ ok: false, error: 'status wajib diisi.' }, { status: 400 });
   }
 
+  // Actor is strictly derived from the verified server-side session cookie
+  const actorEmployeeId = tokenResult.payload.empId;
+  const actorEmail = tokenResult.payload.email;
+
   if (!isGoogleSheetsConfigured()) {
+    const mockActor = findActiveEmployeeById(DEFAULT_EMPLOYEES, actorEmployeeId);
+    if (!mockActor || normalizeEmail(mockActor.email) !== normalizeEmail(actorEmail)) {
+      return NextResponse.json(
+        { ok: false, error: 'Akun pegawai aktif tidak ditemukan.' },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json(
       {
         ok: false,
@@ -48,7 +85,8 @@ export async function PATCH(
   try {
     const result = await updateAgendaStatusInSheets({
       agendaId,
-      actorEmployeeId: body.actorEmployeeId,
+      actorEmployeeId,
+      actorEmail,
       status: body.status,
       documentationUrl: body.documentationUrl,
     });
