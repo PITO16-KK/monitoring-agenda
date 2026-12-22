@@ -40,14 +40,43 @@ Buka http://localhost:3000 di browser.
 
 ---
 
-## 3. Deploy ke Vercel (1 Klik)
+## 3. Mengaktifkan Login Google (Verifikasi Email Pemilik Agenda)
+
+Agar setiap pegawai bisa melihat agenda seluruh departemen namun **hanya pemilik email asli** yang bisa mengubah status & mengisi link dokumentasi:
+
+1. Di Google Cloud Console project yang sama, buka **APIs & Services → OAuth consent screen**:
+   - Pilih **External** (atau **Internal** jika semua pegawai menggunakan Google Workspace 1 organisasi).
+   - Isi App name (`RISET Activity Calendar`) dan email support, lalu simpan.
+   - *(Jika status masih Testing, tambahkan email pegawai di Test users, atau klik **Publish App** agar semua akun Google bisa login).*
+2. Buka **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
+   - Application type: **Web application**
+   - Authorized redirect URIs:
+     - `http://localhost:3000/api/auth/google/callback`
+     - `https://NAMA-APP-ANDA.vercel.app/api/auth/google/callback`
+3. Salin **Client ID** dan **Client Secret** ke `.env.local` (dan Environment Variables Vercel):
+   ```env
+   GOOGLE_OAUTH_CLIENT_ID=xxx.apps.googleusercontent.com
+   GOOGLE_OAUTH_CLIENT_SECRET=GOCSPX-xxx
+   AUTH_SESSION_SECRET=string-acak-panjang-minimal-32-karakter
+   ```
+4. **Di Google Form Pengajuan Agenda:**
+   - Buka **Edit Form → tab Settings → Responses → Collect email addresses → pilih `Verified`**.
+   - Field `Bagian` tetap dropdown dari master `SECTIONS`, dan `Nama Lengkap PIC` berupa isian teks singkat.
+   - Saat pegawai submit form, `onFormSubmit` di `backend/Code.gs` otomatis mencocokkan (atau mendaftarkan) email pengisi ke tab `EMPLOYEES`, sehingga akun Google tersebut otomatis bisa mengedit status agendanya sendiri di dashboard.
+
+---
+
+## 4. Deploy ke Vercel (1 Klik)
 
 1. Push folder proyek ini ke repository GitHub Anda *(file `.env.local` otomatis diabaikan oleh `.gitignore` sehingga private key tetap aman)*.
 2. Buka https://vercel.com/new → **Import** repository tersebut *(Framework Preset otomatis terdeteksi: **Next.js**)*.
-3. Di bagian **Environment Variables**, masukkan 4 variabel yang sama:
+3. Di bagian **Environment Variables**, masukkan variabel berikut:
    - `GOOGLE_SPREADSHEET_ID`
    - `GOOGLE_SERVICE_ACCOUNT_EMAIL`
    - `GOOGLE_PRIVATE_KEY` *(paste persis termasuk `-----BEGIN PRIVATE KEY-----` sampai `-----END PRIVATE KEY-----`)*
    - `NEXT_PUBLIC_GOOGLE_FORM_URL`
    - `AUTH_SESSION_SECRET` *(string acak untuk penandatanganan cookie sesi login pegawai)*
+   - `GOOGLE_OAUTH_CLIENT_ID`
+   - `GOOGLE_OAUTH_CLIENT_SECRET`
+   - *(Opsional)* `ALLOWED_EMAIL_DOMAINS` (misal `pupuk-kujang.co.id` jika ingin membatasi domain)
 4. Klik **Deploy** → selesai!

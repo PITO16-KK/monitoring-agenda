@@ -376,12 +376,12 @@ function handleUpdateStatus_(payload) {
     };
   }
 
-  // Validasi konsistensi relasi sectionId pegawai vs agenda
+  // Validasi bahwa bagian agenda terdaftar pada master SECTIONS
   const secExists = sections.some(s => s.id === agendaSectionId);
-  if (!secExists || verifiedActor.sectionId !== agendaSectionId) {
+  if (!secExists) {
     return {
       ok: false,
-      error: 'Validasi gagal: bagian agenda tidak sesuai dengan penugasan pegawai.'
+      error: 'Validasi gagal: bagian agenda tidak terdaftar pada master bagian.'
     };
   }
 
@@ -450,9 +450,6 @@ function handleCreateAgenda_(payload) {
   const sec = sections.find(s => s.id === sectionId && s.isActive);
   if (!sec) {
     return { ok: false, error: 'Bagian (sectionId) tidak valid atau tidak aktif.' };
-  }
-  if (emp.sectionId !== sectionId) {
-    return { ok: false, error: 'Validasi gagal: sectionId agenda harus sesuai dengan penugasan pegawai.' };
   }
 
   const title = String(payload.title || '').trim();
@@ -559,7 +556,14 @@ function installFormSubmitTrigger() {
 
 /**
  * Handler otomatis saat pegawai mengirim pengajuan agenda baru via Google Form.
- * Sesuaikan label pertanyaan Form di `pickField_` jika judul pertanyaan berbeda.
+ *
+ * Skema Identifikasi Berbasis Verified Email:
+ * 1. Email terverifikasi dari Google Form ("Email Address") menjadi kunci unik pemilik agenda.
+ * 2. Bagian ("Bagian") wajib berasal dari master tab SECTIONS yang sudah ditentukan di sistem.
+ * 3. Nama PIC ("Nama Lengkap PIC" / "Nama PIC") bebas ditulis pegawai:
+ *    - Jika email sudah ada di tab EMPLOYEES -> pakai employeeId yang sudah ada.
+ *    - Jika email belum ada di tab EMPLOYEES -> otomatis didaftarkan ke tab EMPLOYEES
+ *      dengan nama yang ditulis pegawai & sectionId dari Bagian yang dipilih.
  */
 function onFormSubmit(e) {
   const lock = LockService.getScriptLock();
@@ -570,9 +574,14 @@ function onFormSubmit(e) {
     const sections = readSections_(ss);
     const employees = readEmployees_(ss);
 
-    const email = pickField_(named, ['Email Address', 'Alamat Email', 'Email PIC', 'Email']).toLowerCase();
+    // 1. Ambil email terverifikasi dari Google Form
+    let verifiedEmail = pickField_(named, ['Email Address', 'Alamat Email', 'Email PIC', 'Email']).toLowerCase();
+    if (!verifiedEmail && e && e.response && typeof e.response.getRespondentEmail === 'function') {
+      verifiedEmail = String(e.response.getRespondentEmail() || '').trim().toLowerCase();
+    }
+
     const sectionName = pickField_(named, ['Bagian', 'Nama Bagian']);
-    const picRaw = pickField_(named, ['Nama PIC', 'PIC', 'Nama Pegawai']);
+    const picRaw = pickField_(named, ['Nama Lengkap PIC', 'Nama PIC', 'PIC', 'Nama Pegawai']);
     const title = pickField_(named, ['Nama Kegiatan', 'Judul Agenda', 'Judul Kegiatan', 'Agenda']);
     const description = pickField_(named, ['Deskripsi Kegiatan', 'Deskripsi']);
     const rawStart = pickField_(named, ['Tanggal Mulai', 'Mulai']);
@@ -586,32 +595,50 @@ function onFormSubmit(e) {
       return;
     }
 
-    // Resolve PIC: dukung format dropdown "Farhan (Administrator) — farhan@pupuk-kujang.co.id",
-    // nama langsung "Farhan", atau email dari "Email Address"
-    let emp = null;
-    if (picRaw) {
-      const emailMatch = picRaw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-      const picEmail = emailMatch ? emailMatch[0].toLowerCase() : '';
-      const cleanName = picRaw.split('(')[0].split('—')[0].trim().toLowerCase();
-      emp = employees.find(x => x.isActive && picEmail && x.email.toLowerCase() === picEmail)
-        || employees.find(x => x.isActive && cleanName && x.name.toLowerCase() === cleanName);
-    }
-    if (!emp && email) {
-      emp = employees.find(x => x.isActive && x.email.toLowerCase() === email);
-    }
-
-    if (!emp) {
-      Logger.log('[onFormSubmit] Pegawai tidak ditemukan di master EMPLOYEES: ' + (picRaw || email));
+    // 2. Validasi Bagian dari master SECTIONS yang telah ditentukan di sistem
+    const matchedSec = sections.find(
+      s => s.isActive && sectionName && s.name.toLowerCase() === sectionName.toLowerCase()
+    );
+    if (!matchedSec) {
+      Logger.log('[onFormSubmit] Dilewati: Bagian tidak valid atau tidak aktif: "' + sectionName + '"');
       return;
     }
 
-    // Validasi konsistensi Bagian yang dipilih vs penugasan pegawai di EMPLOYEES
-    let resolvedSectionId = emp.sectionId;
-    if (sectionName) {
-      const matchedSec = sections.find(s => s.isActive && s.name.toLowerCase() === sectionName.toLowerCase());
-      if (matchedSec) {
-        resolvedSectionId = matchedSec.id;
+    // Bersihkan nama PIC (kompatibel baik untuk isian teks maupun format dropdown lama)
+    const cleanPicName = picRaw
+      ? picRaw.split('(')[0].split('—')[0].trim()
+      : '';
+
+    // 3. Identifikasi pemilik agenda UTAMA berdasarkan Verified Email
+    let emp = null;
+    if (verifiedEmail) {
+      const existingByEmail = employees.find(x => x.email.toLowerCase() === verifiedEmail);
+      if (existingByEmail) {
+        if (!existingByEmail.isActive) {
+          Logger.log('[onFormSubmit] Ditolak: akun pegawai dinonaktifkan untuk email: ' + verifiedEmail);
+          return;
+        }
+        emp = existingByEmail;
+      } else {
+        // Pegawai baru -> auto-register ke tab EMPLOYEES berbasis Verified Email
+        const displayName = cleanPicName || deriveDisplayNameFromEmail_(verifiedEmail);
+        emp = autoRegisterEmployee_(ss, displayName, verifiedEmail, matchedSec.id);
+        Logger.log('[onFormSubmit] Pegawai baru otomatis didaftarkan ke EMPLOYEES: ' + JSON.stringify(emp));
       }
+    } else if (picRaw) {
+      // Fallback hanya bila form lama belum mengaktifkan Collect Email
+      const emailMatch = picRaw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      const picEmail = emailMatch ? emailMatch[0].toLowerCase() : '';
+      emp = employees.find(x => x.isActive && picEmail && x.email.toLowerCase() === picEmail)
+        || employees.find(x => x.isActive && cleanPicName && x.name.toLowerCase() === cleanPicName.toLowerCase());
+    }
+
+    if (!emp) {
+      Logger.log(
+        '[onFormSubmit] Dilewati: Email terverifikasi kosong dan PIC tidak ditemukan di EMPLOYEES. ' +
+        'Pastikan "Collect email addresses -> Verified" aktif di pengaturan Google Form.'
+      );
+      return;
     }
 
     const startDate = parseFlexibleDateToISO_(rawStart);
@@ -625,7 +652,7 @@ function onFormSubmit(e) {
       : 'Belum Dimulai';
 
     const result = handleCreateAgenda_({
-      sectionId: resolvedSectionId,
+      sectionId: matchedSec.id,
       employeeId: emp.id,
       title: title,
       description: description,
@@ -640,6 +667,47 @@ function onFormSubmit(e) {
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
+}
+
+function autoRegisterEmployee_(ss, name, email, sectionId) {
+  const sheet = ss.getSheetByName(SHEET_NAMES.EMPLOYEES);
+  const existing = readEmployees_(ss);
+  const usedIds = {};
+  existing.forEach(e => { usedIds[e.id] = true; });
+
+  const slug = String(name || 'pegawai')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 18) || 'pegawai';
+
+  let newId = 'emp-' + slug;
+  let seq = 2;
+  while (usedIds[newId]) {
+    newId = 'emp-' + slug + '-' + seq;
+    seq++;
+  }
+
+  const cleanName = String(name || deriveDisplayNameFromEmail_(email)).trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  sheet.appendRow([newId, cleanName, cleanEmail, sectionId, true]);
+
+  return {
+    id: newId,
+    name: cleanName,
+    email: cleanEmail,
+    sectionId: sectionId,
+    isActive: true
+  };
+}
+
+function deriveDisplayNameFromEmail_(email) {
+  const local = String(email || '').split('@')[0] || 'Pegawai';
+  return local
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ') || 'Pegawai';
 }
 
 function pickField_(namedValues, candidateKeys) {

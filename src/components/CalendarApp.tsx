@@ -30,7 +30,9 @@ import {
   parseDate,
   TODAY_STR,
 } from '@/lib/mock-data';
+import { AGENDA_SORT_OPTIONS, type AgendaSortMode, isIsoDateString } from '@/lib/agenda-sort';
 import CalendarGrid, { type ViewMode } from '@/components/CalendarGrid';
+import WeeklyDeadlineView from '@/components/WeeklyDeadlineView';
 import ActivityModal from '@/components/ActivityModal';
 import SectionsModal from '@/components/SectionsModal';
 import LogoutModal from '@/components/LogoutModal';
@@ -43,9 +45,18 @@ const LOCAL_MOCK_KEY = 'riset_next_mock_agendas_v1';
 interface CalendarAppProps {
   initialUser: Employee;
   initialSnapshot: DirectorySnapshot;
+  initialTodayIso?: string;
 }
 
-export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAppProps) {
+export default function CalendarApp({
+  initialUser,
+  initialSnapshot,
+  initialTodayIso,
+}: CalendarAppProps) {
+  const resolvedInitialToday = isIsoDateString(initialTodayIso) ? initialTodayIso : TODAY_STR;
+  const initialDateObj = parseDate(resolvedInitialToday);
+
+  const [todayIso, setTodayIso] = useState<string>(resolvedInitialToday);
   const [sections, setSections] = useState<Section[]>(initialSnapshot.sections);
   const [employees, setEmployees] = useState<Employee[]>(initialSnapshot.employees);
   const [agendas, setAgendas] = useState<Agenda[]>(initialSnapshot.agendas);
@@ -53,14 +64,17 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
   const [googleFormUrl, setGoogleFormUrl] = useState(initialSnapshot.googleFormUrl);
 
   const [currentUser, setCurrentUser] = useState<Employee>(initialUser);
-  const [currentYear, setCurrentYear] = useState<number>(2026);
-  const [currentMonth, setCurrentMonth] = useState<number>(11); // December
-  const [selectedDateStr, setSelectedDateStr] = useState<string>('2026-12-09');
+  const [currentYear, setCurrentYear] = useState<number>(initialDateObj.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState<number>(initialDateObj.getMonth());
+  const [selectedDateStr, setSelectedDateStr] = useState<string>(
+    isIsoDateString(initialTodayIso) ? initialTodayIso : '2026-12-09'
+  );
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [activeNavMode, setActiveNavMode] = useState<NavMode>('kalender');
 
   const [sectionFilter, setSectionFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sortMode, setSortMode] = useState<AgendaSortMode>('deadline-asc');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -152,6 +166,7 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
   );
 
   useEffect(() => {
+    setTodayIso(formatNowTimestampID().isoDate);
     if (initialSnapshot.source === 'mock') {
       try {
         const raw = localStorage.getItem(LOCAL_MOCK_KEY);
@@ -199,18 +214,27 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
     [employees]
   );
 
-  const currentUserSection = useMemo(
-    () => getSectionById(currentUser.sectionId || ''),
-    [currentUser, getSectionById]
-  );
+  const currentUserSection = useMemo(() => {
+    if (!currentUser.sectionId) {
+      return {
+        id: 'sec-viewer',
+        name: 'Departemen Riset',
+        color: '#12503B',
+        backgroundColor: '#E4F0E8',
+        isActive: true,
+      };
+    }
+    return getSectionById(currentUser.sectionId);
+  }, [currentUser, getSectionById]);
 
   const canEditAgenda = useCallback(
     (agenda: Agenda | null): boolean => {
       if (!agenda || !currentUser || !currentUser.isActive) return false;
+      if (currentUser.id.startsWith('viewer:')) return false;
       if (agenda.employeeId !== currentUser.id) return false;
       const emp = getEmployeeById(agenda.employeeId);
       const secExists = sections.some((s) => s.id === agenda.sectionId);
-      return Boolean(emp && secExists && emp.sectionId === agenda.sectionId);
+      return Boolean(emp && emp.isActive && secExists);
     },
     [currentUser, getEmployeeById, sections]
   );
@@ -311,10 +335,10 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
   };
 
   const handleGoToToday = () => {
-    const d = parseDate(TODAY_STR);
+    const d = parseDate(todayIso);
     setCurrentYear(d.getFullYear());
     setCurrentMonth(d.getMonth());
-    setSelectedDateStr(TODAY_STR);
+    setSelectedDateStr(todayIso);
   };
 
   const handleSaveAgendaStatus = async (
@@ -694,13 +718,13 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
             </div>
           )}
 
-          {/* Single-Row Horizontal Calendar Toolbar */}
+          {/* Single-Row / Responsive Horizontal Calendar Toolbar */}
           <section
             aria-label="Kontrol Kalender"
-            className="flex flex-nowrap items-center justify-between gap-sm overflow-x-auto"
+            className="flex flex-wrap items-center justify-between gap-sm"
           >
             {/* Left Group */}
-            <div className="flex flex-nowrap items-center gap-sm shrink-0">
+            <div className="flex flex-wrap items-center gap-sm">
               <div className="inline-flex items-center bg-surface border border-border rounded overflow-hidden shrink-0">
                 <button
                   type="button"
@@ -754,6 +778,7 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
                     ['month', 'Bulan'],
                     ['week', 'Minggu'],
                     ['day', 'Hari'],
+                    ['weekly-list', 'Per Minggu'],
                   ] as [ViewMode, string][]
                 ).map(([mode, label]) => (
                   <button
@@ -773,7 +798,7 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
             </div>
 
             {/* Right Group */}
-            <div className="flex flex-nowrap items-center gap-sm shrink-0">
+            <div className="flex flex-wrap items-center gap-sm">
               <div className="relative shrink-0">
                 <Search className="w-4 h-4 text-muted-text absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -781,7 +806,7 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari agenda..."
-                  className="w-40 xl:w-48 pl-8 pr-sm py-sm rounded border border-border bg-surface text-body-sm text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary"
+                  className="w-40 xl:w-44 pl-8 pr-sm py-sm rounded border border-border bg-surface text-body-sm text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary"
                 />
               </div>
 
@@ -816,22 +841,53 @@ export default function CalendarApp({ initialUser, initialSnapshot }: CalendarAp
                 <option value="Dalam Proses">Dalam Proses</option>
                 <option value="Selesai">Selesai</option>
               </select>
+
+              <select
+                aria-label="Urutkan agenda berdasarkan"
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as AgendaSortMode)}
+                className="rounded border border-border bg-surface text-body-sm text-on-surface py-sm pl-sm pr-7 focus:border-primary focus:ring-primary cursor-pointer shrink-0"
+              >
+                {AGENDA_SORT_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    Urutkan: {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </section>
 
-          {/* Main Calendar */}
-          <CalendarGrid
-            viewMode={viewMode}
-            currentYear={currentYear}
-            currentMonth={currentMonth}
-            selectedDateStr={selectedDateStr}
-            agendas={filteredAgendas}
-            getSectionById={getSectionById}
-            onSelectDate={handleSelectDate}
-            onOpenDateDayView={handleOpenDateDayView}
-            onShiftSelectedDay={handleShiftSelectedDay}
-            onOpenAgenda={(id) => setActiveModalAgendaId(id)}
-          />
+          {/* Main Calendar or Weekly Deadline List */}
+          {viewMode === 'weekly-list' ? (
+            <WeeklyDeadlineView
+              currentYear={currentYear}
+              currentMonth={currentMonth}
+              todayIso={todayIso}
+              agendas={filteredAgendas}
+              sortMode={sortMode}
+              getSectionById={getSectionById}
+              onOpenAgenda={(id) => setActiveModalAgendaId(id)}
+              onOpenWeekGrid={(anchorIso) => {
+                handleSelectDate(anchorIso);
+                setViewMode('week');
+              }}
+            />
+          ) : (
+            <CalendarGrid
+              viewMode={viewMode}
+              currentYear={currentYear}
+              currentMonth={currentMonth}
+              selectedDateStr={selectedDateStr}
+              todayIso={todayIso}
+              agendas={filteredAgendas}
+              sortMode={sortMode}
+              getSectionById={getSectionById}
+              onSelectDate={handleSelectDate}
+              onOpenDateDayView={handleOpenDateDayView}
+              onShiftSelectedDay={handleShiftSelectedDay}
+              onOpenAgenda={(id) => setActiveModalAgendaId(id)}
+            />
+          )}
         </main>
       </div>
 

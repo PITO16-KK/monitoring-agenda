@@ -2,19 +2,23 @@ import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
 import type { NextRequest } from 'next/server';
 import {
-  findActiveEmployeeById,
   loadDirectorySnapshot,
   normalizeEmail,
   type DirectorySnapshot,
 } from '@/lib/directory';
+import { isEmailAllowedByDomain, isStrictWhitelistEnabled } from '@/lib/google-oauth';
 import type { Employee } from '@/types/agenda';
 
 export const SESSION_COOKIE_NAME = 'riset_session';
 export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 
+export type AuthMethod = 'google' | 'dev-email';
+
 export interface SessionPayload {
   empId: string;
   email: string;
+  name?: string;
+  authMethod?: AuthMethod;
   iat: number;
   exp: number;
 }
@@ -24,7 +28,13 @@ export type TokenVerifyResult =
   | { valid: false; reason: 'missing' | 'invalid' | 'expired'; email?: string };
 
 export type AuthCheckResult =
-  | { ok: true; employee: Employee; session: SessionPayload; snapshot: DirectorySnapshot }
+  | {
+      ok: true;
+      employee: Employee;
+      isViewerOnly: boolean;
+      session: SessionPayload;
+      snapshot: DirectorySnapshot;
+    }
   | {
       ok: false;
       reason: 'missing' | 'invalid' | 'expired' | 'denied';
@@ -47,17 +57,49 @@ function computeSignature(encodedPayload: string): string {
     .digest('base64url');
 }
 
-export function signSessionToken(employee: Employee, ttlSeconds = SESSION_TTL_SECONDS): string {
-  const nowSec = Math.floor(Date.now() / 1000);
-  const payload: SessionPayload = {
-    empId: employee.id,
-    email: normalizeEmail(employee.email),
-    iat: nowSec,
-    exp: nowSec + ttlSeconds,
-  };
+function signPayload(payload: SessionPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
   const signature = computeSignature(encoded);
   return `${encoded}.${signature}`;
+}
+
+export function signSessionToken(
+  employee: Employee,
+  authMethod: AuthMethod = 'google',
+  ttlSeconds = SESSION_TTL_SECONDS
+): string {
+  const nowSec = Math.floor(Date.now() / 1000);
+  return signPayload({
+    empId: employee.id,
+    email: normalizeEmail(employee.email),
+    name: employee.name,
+    authMethod,
+    iat: nowSec,
+    exp: nowSec + ttlSeconds,
+  });
+}
+
+/**
+ * Signs a verified Google session for a department member whose email has not yet
+ * been registered in EMPLOYEES (e.g., before they submit their first Google Form).
+ * They can view all department agendas in read-only mode, and are automatically
+ * promoted to full ownership of their own agendas the moment they submit a Form.
+ */
+export function signGoogleViewerSessionToken(
+  email: string,
+  name: string,
+  ttlSeconds = SESSION_TTL_SECONDS
+): string {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const cleanEmail = normalizeEmail(email);
+  return signPayload({
+    empId: `viewer:${cleanEmail}`,
+    email: cleanEmail,
+    name: name.trim() || cleanEmail.split('@')[0] || 'Pegawai Riset',
+    authMethod: 'google',
+    iat: nowSec,
+    exp: nowSec + ttlSeconds,
+  });
 }
 
 export function verifySessionToken(token: string | undefined | null): TokenVerifyResult {
@@ -84,7 +126,7 @@ export function verifySessionToken(token: string | undefined | null): TokenVerif
 
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
-    if (!parsed || !parsed.empId || !parsed.email || typeof parsed.exp !== 'number') {
+    if (!parsed || !parsed.email || typeof parsed.exp !== 'number') {
       return { valid: false, reason: 'invalid' };
     }
     const nowSec = Math.floor(Date.now() / 1000);
@@ -116,8 +158,14 @@ export function getSessionCookieOptions(maxAge = SESSION_TTL_SECONDS, secure = f
 }
 
 /**
- * Reads the current request cookie store and validates the user session
- * against the active employee directory.
+ * Reads the current request cookie store and resolves the user strictly by their
+ * verified session email against the latest EMPLOYEES directory.
+ *
+ * - If the email matches an active employee in EMPLOYEES -> full employee session
+ *   (automatically promotes Google viewers once they submit their first Form).
+ * - If the email matches an inactive employee -> denied.
+ * - If not in EMPLOYEES yet, signed in via Google, allowed by domain, and strict
+ *   whitelist is off -> read-only viewer session so they can monitor all agendas.
  */
 export async function authenticateWithDirectory(
   existingSnapshot?: DirectorySnapshot
@@ -136,20 +184,55 @@ export async function authenticateWithDirectory(
     };
   }
 
-  const employee = findActiveEmployeeById(snapshot.employees, tokenResult.payload.empId);
-  if (!employee || normalizeEmail(employee.email) !== normalizeEmail(tokenResult.payload.email)) {
+  const sessionEmail = normalizeEmail(tokenResult.payload.email);
+  const matchedRecord = snapshot.employees.find(
+    (emp) => normalizeEmail(emp.email) === sessionEmail
+  );
+
+  if (matchedRecord) {
+    if (!matchedRecord.isActive) {
+      return {
+        ok: false,
+        reason: 'denied',
+        email: sessionEmail,
+        snapshot,
+      };
+    }
     return {
-      ok: false,
-      reason: 'denied',
-      email: tokenResult.payload.email,
+      ok: true,
+      employee: matchedRecord,
+      isViewerOnly: false,
+      session: tokenResult.payload,
+      snapshot,
+    };
+  }
+
+  // Verified Google user who has not yet submitted a Google Form -> allow read-only department viewing
+  if (
+    tokenResult.payload.authMethod === 'google' &&
+    !isStrictWhitelistEnabled() &&
+    isEmailAllowedByDomain(sessionEmail)
+  ) {
+    const viewerEmployee: Employee = {
+      id: `viewer:${sessionEmail}`,
+      name: tokenResult.payload.name?.trim() || sessionEmail.split('@')[0] || 'Pegawai Riset',
+      email: sessionEmail,
+      sectionId: '',
+      isActive: true,
+    };
+    return {
+      ok: true,
+      employee: viewerEmployee,
+      isViewerOnly: true,
+      session: tokenResult.payload,
       snapshot,
     };
   }
 
   return {
-    ok: true,
-    employee,
-    session: tokenResult.payload,
+    ok: false,
+    reason: 'denied',
+    email: sessionEmail,
     snapshot,
   };
 }

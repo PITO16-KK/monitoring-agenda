@@ -5,7 +5,7 @@ import {
   SESSION_COOKIE_NAME,
   verifySessionToken,
 } from '@/lib/auth-session';
-import { findActiveEmployeeById, normalizeEmail } from '@/lib/directory';
+import { findActiveEmployeeByEmail, normalizeEmail } from '@/lib/directory';
 import { isGoogleSheetsConfigured, updateAgendaStatusInSheets } from '@/lib/google-sheets';
 import { DEFAULT_EMPLOYEES } from '@/lib/mock-data';
 import type { AgendaStatus } from '@/types/agenda';
@@ -59,13 +59,13 @@ export async function PATCH(
     return NextResponse.json({ ok: false, error: 'status wajib diisi.' }, { status: 400 });
   }
 
-  // Actor is strictly derived from the verified server-side session cookie
+  // Actor identity is strictly derived from the verified server-side session email
   const actorEmployeeId = tokenResult.payload.empId;
-  const actorEmail = tokenResult.payload.email;
+  const actorEmail = normalizeEmail(tokenResult.payload.email);
 
   if (!isGoogleSheetsConfigured()) {
-    const mockActor = findActiveEmployeeById(DEFAULT_EMPLOYEES, actorEmployeeId);
-    if (!mockActor || normalizeEmail(mockActor.email) !== normalizeEmail(actorEmail)) {
+    const mockActor = findActiveEmployeeByEmail(DEFAULT_EMPLOYEES, actorEmail);
+    if (!mockActor) {
       return NextResponse.json(
         { ok: false, error: 'Akun pegawai aktif tidak ditemukan.' },
         { status: 403 }

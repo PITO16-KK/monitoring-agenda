@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authenticateWithDirectory } from '@/lib/auth-session';
+import { isDevEmailLoginAllowed, isGoogleOAuthConfigured } from '@/lib/google-oauth';
 import LoginPortal from '@/components/LoginPortal';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <LoginPortal
       agendaCount={auth.snapshot.agendas.length}
+      googleOAuthEnabled={isGoogleOAuthConfigured()}
+      devEmailLoginEnabled={isDevEmailLoginAllowed()}
       initialDeniedEmail={initialDeniedEmail}
       initialExpired={params.expired === '1'}
       initialError={params.error || null}

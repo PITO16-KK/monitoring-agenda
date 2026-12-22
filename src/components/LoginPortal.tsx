@@ -13,12 +13,53 @@ import SessionExpiredModal from '@/components/SessionExpiredModal';
 
 interface LoginPortalProps {
   agendaCount: number;
+  googleOAuthEnabled: boolean;
+  devEmailLoginEnabled: boolean;
   initialDeniedEmail?: string | null;
   initialExpired?: boolean;
   initialError?: string | null;
 }
 
 type PortalView = 'login' | 'verifying' | 'denied';
+
+function GoogleLogoIcon() {
+  return (
+    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.29 14.29a7.21 7.21 0 0 1 0-4.58v-3.1H1.29a12 12 0 0 0 0 10.78l4-3.1z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.86 8.88 4.75 12 4.75z"
+      />
+    </svg>
+  );
+}
+
+function mapLoginErrorCode(code: string | null): string | null {
+  if (!code) return null;
+  switch (code) {
+    case 'oauth_not_configured':
+      return 'Login Google belum dikonfigurasi di server. Isi GOOGLE_OAUTH_CLIENT_ID dan GOOGLE_OAUTH_CLIENT_SECRET terlebih dahulu.';
+    case 'cancelled':
+      return 'Proses masuk dengan Google dibatalkan. Silakan coba lagi.';
+    case 'invalid_state':
+      return 'Sesi verifikasi Google kedaluwarsa. Silakan klik Masuk dengan Google kembali.';
+    case 'email_unverified':
+      return 'Alamat email pada akun Google Anda belum terverifikasi.';
+    default:
+      return 'Autentikasi gagal diselesaikan. Silakan coba kembali.';
+  }
+}
 
 function CompactBrandHeader() {
   return (
@@ -157,6 +198,8 @@ function MiniatureCalendarPreview({ agendaCount }: { agendaCount: number }) {
 
 export default function LoginPortal({
   agendaCount,
+  googleOAuthEnabled,
+  devEmailLoginEnabled,
   initialDeniedEmail = null,
   initialExpired = false,
   initialError = null,
@@ -168,10 +211,15 @@ export default function LoginPortal({
   const [deniedEmail, setDeniedEmail] = useState(
     initialDeniedEmail || 'rahmat.eksternal@gmail.com'
   );
-  const [errorMsg, setErrorMsg] = useState<string | null>(
-    initialError ? 'Autentikasi gagal diselesaikan. Silakan coba kembali.' : null
-  );
+  const [errorMsg, setErrorMsg] = useState<string | null>(mapLoginErrorCode(initialError));
   const emailInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleGoogleLogin = () => {
+    setErrorMsg(null);
+    setVerifyingEmail('Akun Google Anda');
+    setView('verifying');
+    window.location.assign('/api/auth/google');
+  };
 
   const authenticateWithEmail = async (email: string) => {
     const trimmed = email.trim().toLowerCase();
@@ -299,17 +347,27 @@ export default function LoginPortal({
             </div>
 
             <div className="w-full flex flex-col gap-sm">
-              <button
-                type="button"
-                onClick={() => {
-                  setLoginEmail('');
-                  setView('login');
-                  setTimeout(() => emailInputRef.current?.focus(), 0);
-                }}
-                className="w-full inline-flex items-center justify-center px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change"
-              >
-                <span className="text-label-lg">Gunakan Akun Lain</span>
-              </button>
+              {googleOAuthEnabled ? (
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  className="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change"
+                >
+                  <span className="text-label-lg">Gunakan Akun Google Lain</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoginEmail('');
+                    setView('login');
+                    setTimeout(() => emailInputRef.current?.focus(), 0);
+                  }}
+                  className="w-full inline-flex items-center justify-center px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change"
+                >
+                  <span className="text-label-lg">Gunakan Akun Lain</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setView('login')}
@@ -412,41 +470,71 @@ export default function LoginPortal({
             </div>
           )}
 
-          {/* Employee Account Login Form */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              authenticateWithEmail(loginEmail);
-            }}
-            className="flex flex-col gap-md"
-          >
-            <div className="flex flex-col gap-xs">
-              <label htmlFor="portal-login-email" className="text-label-lg text-on-surface">
-                Email Pegawai
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-muted-text absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  ref={emailInputRef}
-                  id="portal-login-email"
-                  type="email"
-                  required
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="nama@pupuk-kujang.co.id"
-                  className="w-full pl-10 pr-md py-md rounded-lg border border-border bg-surface text-body-md text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary"
-                />
-              </div>
-            </div>
-
+          {/* Primary Google Sign-In CTA */}
+          <div className="flex flex-col gap-sm">
             <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-lg bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change shadow-sm"
+              type="button"
+              onClick={handleGoogleLogin}
+              disabled={!googleOAuthEnabled}
+              className="w-full inline-flex items-center justify-center gap-md px-xl py-md rounded-lg border border-border bg-surface text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-state-change shadow-sm"
             >
-              <LogIn className="w-4 h-4 shrink-0" />
-              <span className="text-title-sm">Masuk ke Portal</span>
+              <GoogleLogoIcon />
+              <span className="text-title-sm">Masuk dengan Google</span>
             </button>
-          </form>
+            {!googleOAuthEnabled && (
+              <p className="text-label-md text-muted-text">
+                Mode pengembangan: lengkapi <code className="font-mono">GOOGLE_OAUTH_CLIENT_ID</code>{' '}
+                &amp; <code className="font-mono">GOOGLE_OAUTH_CLIENT_SECRET</code> untuk
+                mengaktifkan verifikasi Google OAuth.
+              </p>
+            )}
+          </div>
+
+          {/* Development / Fallback Email Login (automatically hidden once Google OAuth is enabled) */}
+          {devEmailLoginEnabled && (
+            <>
+              <div className="flex items-center gap-sm text-label-md text-muted-text">
+                <span className="flex-1 border-t border-border" />
+                <span>atau masuk lokal (dev)</span>
+                <span className="flex-1 border-t border-border" />
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  authenticateWithEmail(loginEmail);
+                }}
+                className="flex flex-col gap-md"
+              >
+                <div className="flex flex-col gap-xs">
+                  <label htmlFor="portal-login-email" className="text-label-lg text-on-surface">
+                    Email Pegawai
+                  </label>
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-muted-text absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      ref={emailInputRef}
+                      id="portal-login-email"
+                      type="email"
+                      required
+                      value={loginEmail}
+                      onChange={(e) => setLoginEmail(e.target.value)}
+                      placeholder="nama@pupuk-kujang.co.id"
+                      className="w-full pl-10 pr-md py-md rounded-lg border border-border bg-surface text-body-md text-on-surface placeholder:text-muted-text focus:border-primary focus:ring-primary"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-lg bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change shadow-sm"
+                >
+                  <LogIn className="w-4 h-4 shrink-0" />
+                  <span className="text-title-sm">Masuk ke Portal</span>
+                </button>
+              </form>
+            </>
+          )}
 
           <div className="border-t border-border" />
 
@@ -456,10 +544,11 @@ export default function LoginPortal({
               <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
               <div className="flex flex-col gap-xs">
                 <p className="text-body-sm text-on-surface">
-                  Hanya akun pegawai yang terdaftar dapat mengakses sistem.
+                  Semua pegawai dapat melihat seluruh agenda departemen. Perubahan status &amp;
+                  upload bukti selesai hanya terbuka untuk email Google pemilik agenda.
                 </p>
                 <p className="text-label-md text-muted-text">
-                  Mengalami kendala akses? Hubungi administrator.
+                  Gunakan akun Google yang sama saat mengisi Google Form pengajuan agenda.
                 </p>
               </div>
             </div>

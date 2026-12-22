@@ -220,8 +220,8 @@ export async function fetchAllFromGoogleSheets(): Promise<{
 
 export async function updateAgendaStatusInSheets(params: {
   agendaId: string;
-  actorEmployeeId: string;
-  actorEmail?: string;
+  actorEmployeeId?: string;
+  actorEmail: string;
   status: AgendaStatus;
   documentationUrl?: string | null;
 }): Promise<{ ok: true; agenda: Agenda } | { ok: false; statusCode: number; error: string }> {
@@ -231,16 +231,32 @@ export async function updateAgendaStatusInSheets(params: {
     return { ok: false, statusCode: 400, error: `Status tidak valid: ${status}` };
   }
 
+  const normalizedActorEmail = actorEmail.trim().toLowerCase();
+  if (!normalizedActorEmail) {
+    return { ok: false, statusCode: 401, error: 'Email sesi tidak valid.' };
+  }
+
   const sheets = getSheetsClient();
   const spreadsheetId = getSpreadsheetId();
   const snapshot = await fetchAllFromGoogleSheets();
 
-  const actor = snapshot.employees.find((e) => e.id === actorEmployeeId && e.isActive);
+  // Resolve actor strictly by verified session email against active EMPLOYEES
+  const actor = snapshot.employees.find(
+    (e) => e.isActive && e.email.trim().toLowerCase() === normalizedActorEmail
+  );
+  if (!actor) {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: 'Akses ditolak: hanya PIC pemilik agenda yang terdaftar yang dapat mengubah status.',
+    };
+  }
   if (
-    !actor ||
-    (actorEmail && actor.email.trim().toLowerCase() !== actorEmail.trim().toLowerCase())
+    actorEmployeeId &&
+    !actorEmployeeId.startsWith('viewer:') &&
+    actor.id !== actorEmployeeId
   ) {
-    return { ok: false, statusCode: 403, error: 'Pegawai aktif tidak ditemukan atau tidak memiliki akses.' };
+    return { ok: false, statusCode: 403, error: 'Identitas sesi tidak sesuai dengan data pegawai.' };
   }
 
   const agendaIndex = snapshot.agendas.findIndex((a) => a.id === agendaId);
@@ -249,9 +265,9 @@ export async function updateAgendaStatusInSheets(params: {
   }
   const agenda = snapshot.agendas[agendaIndex];
 
-  // Strict ownership rule: ONLY verified employeeId owner may edit (same sectionId NEVER grants edit permission)
+  // Strict ownership rule: ONLY verified email -> employeeId owner may edit (same sectionId NEVER grants edit permission)
   if (agenda.employeeId !== actor.id) {
-    const sameSection = actor.sectionId === agenda.sectionId;
+    const sameSection = Boolean(actor.sectionId && actor.sectionId === agenda.sectionId);
     return {
       ok: false,
       statusCode: 403,
@@ -261,10 +277,10 @@ export async function updateAgendaStatusInSheets(params: {
     };
   }
 
-  // Validate section-employee assignment
+  // Validate that agenda section exists in master SECTIONS
   const sectionExists = snapshot.sections.some((s) => s.id === agenda.sectionId);
-  if (!sectionExists || actor.sectionId !== agenda.sectionId) {
-    return { ok: false, statusCode: 400, error: 'Validasi gagal: bagian agenda tidak sesuai dengan penugasan pegawai.' };
+  if (!sectionExists) {
+    return { ok: false, statusCode: 400, error: 'Validasi gagal: bagian agenda tidak terdaftar pada master bagian.' };
   }
 
   let normalizedDocUrl: string | null = null;

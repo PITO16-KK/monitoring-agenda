@@ -1,20 +1,22 @@
 /**
  * ============================================================================
- * RISET — Generator Otomatis Google Form Pengajuan Agenda
+ * RISET — Generator Otomatis Google Form Pengajuan Agenda (Verified Email)
  * Departemen Riset PT Pupuk Kujang
  * ============================================================================
  *
  * Cara penggunaan (di editor Google Apps Script yang terikat ke Spreadsheet RISET):
- * 1. Tambahkan file script baru bernama `CreateForm` (`+` -> Script) lalu tempel kode ini.
- * 2. Pastikan `Code.gs` juga sudah ada di project Apps Script yang sama.
- * 3. Pilih fungsi `createAgendaGoogleForm` di toolbar atas, lalu klik Run.
- * 4. Setelah selesai, lihat Execution Log untuk melihat:
- *    - Link Isi Form (Published URL) -> otomatis tersimpan untuk tombol "Tambah Agenda"
- *    - Link Edit Form (Edit URL)
+ * 1. Tempel kode ini pada file script `CreateForm.gs` bersama `Code.gs`.
+ * 2. - Jika membuat Form baru: pilih fungsi `createAgendaGoogleForm`, klik Run.
+ *    - Jika sudah punya Form sebelumnya dan ingin mengubah field `Nama PIC`
+ *      dari dropdown menjadi isian teks (berbasis Verified Email): jalankan
+ *      `migrateExistingFormToEmailBasedPic()`.
+ * 3. WAJIB di tampilan Edit Google Form -> tab Settings -> Responses:
+ *    pastikan "Collect email addresses" diatur ke "Verified" agar Google
+ *    merekam email akun pengisi secara otomatis (tidak bisa dipalsukan).
  *
- * Jika nanti Anda menambah Bagian baru atau Pegawai baru di Spreadsheet
- * (tab `SECTIONS` / `EMPLOYEES`), jalankan fungsi `syncFormChoicesFromMaster()`
- * untuk memperbarui pilihan dropdown di Google Form secara otomatis.
+ * Jika nanti Anda menambah Bagian baru di Spreadsheet (tab `SECTIONS`),
+ * jalankan `syncFormChoicesFromMaster()` agar pilihan dropdown Bagian di
+ * Google Form otomatis ikut diperbarui.
  */
 
 const FORM_PROP_KEYS = {
@@ -24,9 +26,10 @@ const FORM_PROP_KEYS = {
 };
 
 /**
- * Membuat Google Form lengkap untuk pengajuan agenda, menautkannya ke
- * Google Spreadsheet aktif, memasang trigger sinkronisasi `onFormSubmit`,
- * dan menyimpan URL Form ke ScriptProperties agar otomatis dipakai dashboard.
+ * Membuat Google Form lengkap untuk pengajuan agenda berbasis Verified Email:
+ * - Email Address (Verified) -> identitas pemilik agenda (hak edit status)
+ * - Bagian (Dropdown)        -> dinamis dari master tab SECTIONS
+ * - Nama Lengkap PIC (Teks)  -> bebas diisi nama masing-masing pegawai
  */
 function createAgendaGoogleForm() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -35,13 +38,8 @@ function createAgendaGoogleForm() {
   }
 
   const sections = readSections_(ss).filter(s => s.isActive);
-  const employees = readEmployees_(ss).filter(e => e.isActive);
-
   if (sections.length === 0) {
     throw new Error('Tab SECTIONS kosong. Pastikan master bagian sudah terisi terlebih dahulu.');
-  }
-  if (employees.length === 0) {
-    throw new Error('Tab EMPLOYEES kosong. Pastikan master pegawai sudah terisi terlebih dahulu.');
   }
 
   const form = FormApp.create('RISET — Pengajuan Agenda Kegiatan Departemen Riset');
@@ -50,7 +48,8 @@ function createAgendaGoogleForm() {
     .setDescription(
       'Formulir pengajuan agenda pekerjaan PT Pupuk Kujang (Departemen Riset).\n' +
       'Data yang dikirim akan otomatis masuk ke Kalender Monitoring Kegiatan Berbasis Bagian.\n\n' +
-      'Catatan: Pastikan Bagian yang dipilih sesuai dengan penugasan PIC.'
+      'Penting: Email akun Google yang Anda gunakan saat mengisi formulir ini akan tercatat ' +
+      'sebagai identitas pemilik agenda untuk mengubah status & mengunggah bukti selesai di dashboard.'
     )
     .setCollectEmail(true)
     .setConfirmationMessage(
@@ -58,20 +57,21 @@ function createAgendaGoogleForm() {
     )
     .setAllowResponseEdits(false);
 
-  // 1. Bagian (dinamis dari tab SECTIONS)
+  // 1. Bagian (dinamis dari master tab SECTIONS)
   const sectionChoices = sections.map(s => s.name);
   form.addListItem()
     .setTitle('Bagian')
-    .setHelpText('Pilih bagian pekerjaan yang sesuai dengan penugasan PIC.')
+    .setHelpText('Pilih bagian pekerjaan yang telah ditentukan di sistem.')
     .setChoiceValues(sectionChoices)
     .setRequired(true);
 
-  // 2. Nama PIC (dinamis dari tab EMPLOYEES, menyertakan email agar unik & tervalidasi)
-  const employeeChoices = buildEmployeeChoiceLabels_(employees, sections);
-  form.addListItem()
-    .setTitle('Nama PIC')
-    .setHelpText('Pilih pegawai yang bertanggung jawab sebagai pemilik agenda (hak ubah status hanya dimiliki PIC ini).')
-    .setChoiceValues(employeeChoices)
+  // 2. Nama Lengkap PIC (isian singkat — pegawai menulis nama sendiri; kepemilikan dikunci ke Verified Email)
+  form.addTextItem()
+    .setTitle('Nama Lengkap PIC')
+    .setHelpText(
+      'Tulis nama lengkap Anda sebagai PIC kegiatan. Hak ubah status agenda otomatis terikat ' +
+      'pada alamat Email Google yang terverifikasi saat mengirim formulir ini.'
+    )
     .setRequired(true);
 
   // 3. Nama Kegiatan
@@ -137,10 +137,12 @@ function createAgendaGoogleForm() {
   });
 
   Logger.log('============================================================');
-  Logger.log('Google Form RISET berhasil dibuat & ditautkan ke Spreadsheet!');
+  Logger.log('Google Form RISET (Verified Email) berhasil dibuat!');
   Logger.log('Link Isi Form (untuk pegawai / Tambah Agenda) : ' + publishedUrl);
   Logger.log('Link Edit Form (untuk admin)                  : ' + editUrl);
   Logger.log('Form ID                                       : ' + formId);
+  Logger.log('PENTING: Buka Link Edit Form -> Settings -> Responses ->');
+  Logger.log('         Collect email addresses -> pilih "Verified".');
   Logger.log('============================================================');
 
   return {
@@ -152,9 +154,66 @@ function createAgendaGoogleForm() {
 }
 
 /**
- * Jalankan fungsi ini kapan saja setelah Anda menambah Bagian baru (tab SECTIONS)
- * atau Pegawai baru (tab EMPLOYEES) di Spreadsheet agar pilihan dropdown di
- * Google Form otomatis ikut diperbarui.
+ * Mengubah Google Form yang SUDAH ADA agar:
+ * - Collect Email aktif
+ * - Bagian tetap berupa dropdown dari master SECTIONS
+ * - Nama PIC diubah dari dropdown menjadi isian teks singkat ("Nama Lengkap PIC")
+ *
+ * Cocok bila Anda tidak ingin mengganti link Google Form yang sudah dibagikan.
+ */
+function migrateExistingFormToEmailBasedPic() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  const formId = props.getProperty(FORM_PROP_KEYS.FORM_ID);
+  if (!formId) {
+    throw new Error('GOOGLE_FORM_ID belum tersimpan. Jalankan createAgendaGoogleForm() terlebih dahulu.');
+  }
+
+  const form = FormApp.openById(formId);
+  form.setCollectEmail(true);
+
+  const sections = readSections_(ss).filter(s => s.isActive);
+  const sectionChoices = sections.map(s => s.name);
+
+  let replacedDropdownPic = false;
+  const items = form.getItems();
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    const title = item.getTitle();
+    if (title === 'Bagian' && item.getType() === FormApp.ItemType.LIST && sectionChoices.length > 0) {
+      item.asListItem().setChoiceValues(sectionChoices);
+    } else if (
+      (title === 'Nama PIC' || title === 'Nama Lengkap PIC') &&
+      item.getType() === FormApp.ItemType.LIST
+    ) {
+      const idx = item.getIndex();
+      form.deleteItem(item);
+      const textItem = form.addTextItem()
+        .setTitle('Nama Lengkap PIC')
+        .setHelpText(
+          'Tulis nama lengkap Anda sebagai PIC kegiatan. Hak ubah status agenda otomatis terikat ' +
+          'pada alamat Email Google yang terverifikasi saat mengirim formulir ini.'
+        )
+        .setRequired(true);
+      form.moveItem(textItem.getIndex(), idx);
+      replacedDropdownPic = true;
+    }
+  }
+
+  Logger.log(
+    'Migrasi form selesai. Dropdown Bagian disinkronkan (' + sectionChoices.length + ' bagian). ' +
+    (replacedDropdownPic
+      ? 'Field Nama PIC berhasil diubah dari dropdown menjadi isian teks singkat.'
+      : 'Field Nama Lengkap PIC sudah berupa teks atau tidak ditemukan dropdown lama.')
+  );
+  Logger.log('PENTING: Buka Edit Form -> Settings -> Responses -> Collect email addresses -> pilih "Verified".');
+
+  return { ok: true, replacedDropdownPic: replacedDropdownPic, sectionsCount: sectionChoices.length };
+}
+
+/**
+ * Jalankan fungsi ini kapan saja setelah Anda menambah Bagian baru di tab `SECTIONS`
+ * agar pilihan dropdown `Bagian` di Google Form otomatis ikut diperbarui.
  */
 function syncFormChoicesFromMaster() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -166,37 +225,21 @@ function syncFormChoicesFromMaster() {
 
   const form = FormApp.openById(formId);
   const sections = readSections_(ss).filter(s => s.isActive);
-  const employees = readEmployees_(ss).filter(e => e.isActive);
-
   const sectionChoices = sections.map(s => s.name);
-  const employeeChoices = buildEmployeeChoiceLabels_(employees, sections);
 
   const items = form.getItems(FormApp.ItemType.LIST);
   items.forEach(item => {
     const title = item.getTitle();
     if (title === 'Bagian' && sectionChoices.length > 0) {
       item.asListItem().setChoiceValues(sectionChoices);
-    } else if (title === 'Nama PIC' && employeeChoices.length > 0) {
-      item.asListItem().setChoiceValues(employeeChoices);
     }
   });
 
   Logger.log(
-    'Pilihan dropdown Google Form berhasil disinkronkan: ' +
-    sectionChoices.length + ' bagian, ' + employeeChoices.length + ' pegawai.'
+    'Pilihan dropdown Bagian pada Google Form berhasil disinkronkan (' + sectionChoices.length + ' bagian).'
   );
   return {
     ok: true,
-    sectionsCount: sectionChoices.length,
-    employeesCount: employeeChoices.length
+    sectionsCount: sectionChoices.length
   };
-}
-
-function buildEmployeeChoiceLabels_(employees, sections) {
-  const secById = {};
-  sections.forEach(s => { secById[s.id] = s.name; });
-  return employees.map(e => {
-    const secName = secById[e.sectionId] || e.sectionId;
-    return e.name + ' (' + secName + ') — ' + e.email;
-  });
 }

@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import CalendarApp from '@/components/CalendarApp';
 import { authenticateWithDirectory } from '@/lib/auth-session';
+import { formatNowTimestampID } from '@/lib/mock-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,5 +18,11 @@ export default async function HomePage() {
     redirect('/login');
   }
 
-  return <CalendarApp initialUser={auth.employee} initialSnapshot={auth.snapshot} />;
+  return (
+    <CalendarApp
+      initialUser={auth.employee}
+      initialSnapshot={auth.snapshot}
+      initialTodayIso={formatNowTimestampID().isoDate}
+    />
+  );
 }

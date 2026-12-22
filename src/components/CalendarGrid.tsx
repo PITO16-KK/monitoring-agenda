@@ -14,17 +14,26 @@ import {
   parseDate,
   STATUS_DOT_COLORS,
   STATUS_STYLES,
-  TODAY_STR,
 } from '@/lib/mock-data';
+import {
+  type AgendaSortMode,
+  getDeadlineBadgeInfo,
+  getMonthWeekBuckets,
+  getWeekBoundsForDate,
+  isIsoDateString,
+  sortAgendasByMode,
+} from '@/lib/agenda-sort';
 
-export type ViewMode = 'month' | 'week' | 'day';
+export type ViewMode = 'month' | 'week' | 'day' | 'weekly-list';
 
 interface CalendarGridProps {
   viewMode: ViewMode;
   currentYear: number;
   currentMonth: number;
   selectedDateStr: string;
+  todayIso: string;
   agendas: Agenda[];
+  sortMode: AgendaSortMode;
   getSectionById: (id: string) => Section;
   onSelectDate: (iso: string) => void;
   onOpenDateDayView: (iso: string) => void;
@@ -70,7 +79,9 @@ export default function CalendarGrid({
   currentYear,
   currentMonth,
   selectedDateStr,
+  todayIso,
   agendas,
+  sortMode,
   getSectionById,
   onSelectDate,
   onOpenDateDayView,
@@ -80,30 +91,60 @@ export default function CalendarGrid({
   const periodLabel = `${MONTH_NAMES_ID[currentMonth]} ${currentYear}`;
 
   const getAgendasForDate = (iso: string) =>
-    agendas.filter((a) => iso >= a.startDate && iso <= a.targetEndDate);
+    sortAgendasByMode(
+      agendas.filter((a) => iso >= a.startDate && iso <= a.targetEndDate),
+      sortMode
+    );
 
   if (viewMode === 'week') {
-    const sel = parseDate(selectedDateStr);
-    const offset = (sel.getDay() + 6) % 7;
-    const monday = new Date(sel);
-    monday.setDate(sel.getDate() - offset);
-
-    const weekDates = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      return d;
-    });
+    const { weekDates, weekStartStr, weekEndStr } = getWeekBoundsForDate(selectedDateStr);
+    const weekAgendaIds = new Set(
+      agendas
+        .filter((a) => a.targetEndDate >= weekStartStr && a.startDate <= weekEndStr)
+        .map((a) => a.id)
+    );
 
     return (
       <section
         aria-label={`Kalender Mingguan ${periodLabel}`}
         className="flex-1 bg-surface border border-border rounded-lg overflow-x-auto flex flex-col"
       >
+        <div className="px-lg py-sm border-b border-border bg-surface flex flex-wrap items-center justify-between gap-sm">
+          <div className="flex items-center gap-sm">
+            <span className="text-title-sm text-on-surface tabular-nums">
+              {formatShortDateID(weekStartStr)} – {formatShortDateID(weekEndStr)}
+            </span>
+            <span className="text-label-md text-muted-text tabular-nums">
+              • {weekAgendaIds.size} agenda minggu ini
+            </span>
+          </div>
+          <div className="inline-flex items-center gap-xs">
+            <button
+              type="button"
+              onClick={() => onShiftSelectedDay(-7)}
+              aria-label="Minggu sebelumnya"
+              className="inline-flex items-center gap-xs px-sm py-xs rounded border border-border bg-surface text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Minggu Seb.</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onShiftSelectedDay(7)}
+              aria-label="Minggu berikutnya"
+              className="inline-flex items-center gap-xs px-sm py-xs rounded border border-border bg-surface text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change"
+            >
+              <span>Minggu Ber.</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
         <div className="min-w-[820px] flex-1 flex flex-col">
           <div className="grid grid-cols-7 border-b border-border bg-surface-subtle">
             {weekDates.map((d, idx) => {
               const iso = formatDateISO(d);
               const isSelected = iso === selectedDateStr;
+              const isToday = iso === todayIso;
               return (
                 <button
                   key={iso}
@@ -118,7 +159,11 @@ export default function CalendarGrid({
                   </span>
                   <span
                     className={`inline-flex items-center justify-center w-7 h-7 mt-xs rounded-full text-title-sm tabular-nums ${
-                      isSelected ? 'bg-primary text-on-primary' : 'text-on-surface'
+                      isToday
+                        ? 'bg-primary text-on-primary'
+                        : isSelected
+                          ? 'bg-soft-green text-on-soft-green'
+                          : 'text-on-surface'
                     }`}
                   >
                     {d.getDate()}
@@ -146,6 +191,7 @@ export default function CalendarGrid({
                     dayAgendas.map((agenda) => {
                       const sec = getSectionById(agenda.sectionId);
                       const isDone = agenda.status === 'Selesai';
+                      const deadlineBadge = getDeadlineBadgeInfo(agenda, todayIso);
                       return (
                         <button
                           key={agenda.id}
@@ -156,7 +202,9 @@ export default function CalendarGrid({
                           }}
                           style={getSectionStyle(sec)}
                           title={`${sec.name} — ${agenda.title} (${agenda.status})`}
-                          className="event-bar-hover p-sm rounded-sm border text-left flex flex-col gap-xs"
+                          className={`event-bar-hover p-sm rounded-sm border text-left flex flex-col gap-xs ${
+                            isDone ? 'opacity-75' : ''
+                          }`}
                         >
                           <span className="text-[11px] font-semibold flex items-center justify-between gap-xs">
                             <span className="flex items-center gap-xs min-w-0">
@@ -168,9 +216,17 @@ export default function CalendarGrid({
                           <span className="text-label-md font-medium line-clamp-2">
                             {agenda.title}
                           </span>
-                          <span className="text-[11px] opacity-80 tabular-nums">
-                            {formatShortDateID(agenda.startDate)} – {formatShortDateID(agenda.targetEndDate)}
+                          <span className="text-[11px] opacity-85 tabular-nums">
+                            Target: {formatShortDateID(agenda.targetEndDate)}
                           </span>
+                          {!isDone &&
+                            (deadlineBadge.tone === 'overdue' ||
+                              deadlineBadge.tone === 'today' ||
+                              deadlineBadge.tone === 'soon') && (
+                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface/85 text-on-surface w-fit">
+                                {deadlineBadge.label}
+                              </span>
+                            )}
                         </button>
                       );
                     })
@@ -264,40 +320,25 @@ export default function CalendarGrid({
   }
 
   // Month View (Default — continuous multi-day lanes)
-  const firstOfMonth = new Date(currentYear, currentMonth, 1);
-  const lastOfMonth = new Date(currentYear, currentMonth + 1, 0);
-  const startDayOffset = (firstOfMonth.getDay() + 6) % 7;
-  const gridStart = new Date(currentYear, currentMonth, 1 - startDayOffset);
-  const totalDaysInMonth = lastOfMonth.getDate();
-  const numWeeks = Math.ceil((startDayOffset + totalDaysInMonth) / 7);
+  const monthBuckets = getMonthWeekBuckets(currentYear, currentMonth, agendas, sortMode);
 
-  const weeks = Array.from({ length: numWeeks }, (_, w) => {
-    const weekDates = Array.from({ length: 7 }, (_, d) => {
-      const cellDate = new Date(gridStart);
-      cellDate.setDate(gridStart.getDate() + w * 7 + d);
-      return cellDate;
-    });
-    const weekStartStr = formatDateISO(weekDates[0]);
-    const weekEndStr = formatDateISO(weekDates[6]);
-
-    const weekAgendas = agendas
-      .filter((a) => a.targetEndDate >= weekStartStr && a.startDate <= weekEndStr)
-      .sort(
-        (a, b) =>
-          a.startDate.localeCompare(b.startDate) ||
-          getDurationDays(b.startDate, b.targetEndDate) -
-            getDurationDays(a.startDate, a.targetEndDate)
-      );
-
+  const weeks = monthBuckets.map(({ weekDates, weekStartStr, weekEndStr, agendas: weekAgendas }) => {
     const MAX_VISIBLE_LANES = 2;
     const lanes: { agenda: Agenda; startCol: number; endCol: number }[][] = [];
     const overflowByDay = [0, 0, 0, 0, 0, 0, 0];
 
     weekAgendas.forEach((agenda) => {
+      if (!isIsoDateString(agenda.startDate) || !isIsoDateString(agenda.targetEndDate)) return;
       const segStart = agenda.startDate < weekStartStr ? weekStartStr : agenda.startDate;
       const segEnd = agenda.targetEndDate > weekEndStr ? weekEndStr : agenda.targetEndDate;
-      const startCol = Math.round((parseDate(segStart).getTime() - weekDates[0].getTime()) / 86400000);
-      const endCol = Math.round((parseDate(segEnd).getTime() - weekDates[0].getTime()) / 86400000);
+      const startCol = Math.max(
+        0,
+        Math.min(6, Math.round((parseDate(segStart).getTime() - weekDates[0].getTime()) / 86400000))
+      );
+      const endCol = Math.max(
+        startCol,
+        Math.min(6, Math.round((parseDate(segEnd).getTime() - weekDates[0].getTime()) / 86400000))
+      );
 
       let placed = false;
       for (const lane of lanes) {
@@ -355,7 +396,7 @@ export default function CalendarGrid({
                   const iso = formatDateISO(dateObj);
                   const isCurrentMonth = dateObj.getMonth() === currentMonth;
                   const isWeekend = colIdx >= 5;
-                  const isToday = iso === TODAY_STR;
+                  const isToday = iso === todayIso;
                   const isSelected = iso === selectedDateStr;
 
                   let cellBg = isWeekend ? 'bg-weekend-bg' : 'bg-surface';

@@ -10,12 +10,24 @@ import {
   loadDirectorySnapshot,
   normalizeEmail,
 } from '@/lib/directory';
+import { isDevEmailLoginAllowed } from '@/lib/google-oauth';
 
 export const dynamic = 'force-dynamic';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
+  if (!isDevEmailLoginAllowed()) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'GOOGLE_OAUTH_REQUIRED',
+        error: 'Login email langsung dinonaktifkan. Silakan masuk menggunakan akun Google Anda.',
+      },
+      { status: 403 }
+    );
+  }
+
   let body: { email?: string };
   try {
     body = await req.json();
@@ -53,7 +65,7 @@ export async function POST(req: NextRequest) {
     return deniedRes;
   }
 
-  const token = signSessionToken(employee);
+  const token = signSessionToken(employee, 'dev-email');
   const res = NextResponse.json({
     ok: true,
     user: employee,
