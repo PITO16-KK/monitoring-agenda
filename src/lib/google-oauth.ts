@@ -108,12 +108,36 @@ export function verifyOAuthState(
   return crypto.timingSafeEqual(a, b);
 }
 
-export function createGoogleAuthUrl(req: NextRequest, state: string): string {
+export type GoogleOAuthMode = 'user' | 'admin';
+
+export function encodeOAuthStateCookie(nonce: string, mode: GoogleOAuthMode): string {
+  return `${nonce}:${mode}`;
+}
+
+export function decodeOAuthStateCookie(
+  raw: string | undefined | null
+): { nonce: string; mode: GoogleOAuthMode } | null {
+  if (!raw) return null;
+  const idx = raw.lastIndexOf(':');
+  if (idx === -1) return { nonce: raw, mode: 'user' };
+  const nonce = raw.slice(0, idx);
+  const modeRaw = raw.slice(idx + 1);
+  if (!nonce) return null;
+  return { nonce, mode: modeRaw === 'admin' ? 'admin' : 'user' };
+}
+
+export function createGoogleAuthUrl(
+  req: NextRequest,
+  state: string,
+  mode: GoogleOAuthMode = 'user'
+): string {
   const client = createOAuthClient(req);
+  // Always force account chooser (select_account) so unregistered devices cannot auto-login
+  // and admins must sign in with their registered admin Google email & password.
   return client.generateAuthUrl({
     access_type: 'online',
     scope: ['openid', 'email', 'profile'],
-    prompt: 'select_account',
+    prompt: mode === 'admin' ? 'select_account consent' : 'select_account',
     state,
   });
 }

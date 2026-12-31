@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   Bell,
   CalendarDays,
@@ -16,7 +15,6 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Shield,
   Sprout,
   UserCheck,
   X,
@@ -553,22 +551,6 @@ export default function CalendarApp({
               <Layers className="w-4 h-4 shrink-0" />
               <span className="text-body-sm">Daftar Bagian</span>
             </button>
-
-            {isAdmin && (
-              <Link
-                href="/admin"
-                onClick={() => setSidebarOpen(false)}
-                className="mt-sm pt-sm border-t border-border w-full flex items-center justify-between gap-md px-md py-sm rounded text-primary hover:bg-soft-green/70 transition-colors duration-state-change"
-              >
-                <span className="flex items-center gap-md">
-                  <Shield className="w-4 h-4 shrink-0" />
-                  <span className="text-label-lg">Panel Admin</span>
-                </span>
-                <span className="text-label-sm px-xs py-0.5 rounded-full bg-soft-green text-on-soft-green">
-                  Admin
-                </span>
-              </Link>
-            )}
           </nav>
         </div>
 

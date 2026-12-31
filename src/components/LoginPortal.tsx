@@ -6,6 +6,7 @@ import {
   CalendarDays,
   LogIn,
   Mail,
+  Shield,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
@@ -16,6 +17,7 @@ interface LoginPortalProps {
   googleOAuthEnabled: boolean;
   devEmailLoginEnabled: boolean;
   initialDeniedEmail?: string | null;
+  initialDeniedReason?: 'not_admin' | null;
   initialExpired?: boolean;
   initialError?: string | null;
 }
@@ -201,6 +203,7 @@ export default function LoginPortal({
   googleOAuthEnabled,
   devEmailLoginEnabled,
   initialDeniedEmail = null,
+  initialDeniedReason = null,
   initialExpired = false,
   initialError = null,
 }: LoginPortalProps) {
@@ -211,14 +214,15 @@ export default function LoginPortal({
   const [deniedEmail, setDeniedEmail] = useState(
     initialDeniedEmail || 'rahmat.eksternal@gmail.com'
   );
+  const [deniedReason, setDeniedReason] = useState<'not_admin' | null>(initialDeniedReason);
   const [errorMsg, setErrorMsg] = useState<string | null>(mapLoginErrorCode(initialError));
   const emailInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleGoogleLogin = () => {
+  const handleGoogleLogin = (mode: 'user' | 'admin' = 'user') => {
     setErrorMsg(null);
-    setVerifyingEmail('Akun Google Anda');
+    setVerifyingEmail(mode === 'admin' ? 'Akun Google Admin' : 'Akun Google Anda');
     setView('verifying');
-    window.location.assign('/api/auth/google');
+    window.location.assign(mode === 'admin' ? '/api/auth/google?mode=admin' : '/api/auth/google');
   };
 
   const authenticateWithEmail = async (email: string) => {
@@ -333,11 +337,12 @@ export default function LoginPortal({
 
             <div className="flex flex-col gap-xs">
               <h1 className="font-headline text-headline-md text-on-surface">
-                Akses belum tersedia.
+                {deniedReason === 'not_admin' ? 'Akses Admin ditolak.' : 'Akses belum tersedia.'}
               </h1>
               <p className="text-body-sm text-muted-text">
-                Akun Anda belum terdaftar atau tidak memiliki akses ke sistem monitoring kegiatan
-                pegawai.
+                {deniedReason === 'not_admin'
+                  ? 'Akun Google ini tidak terdaftar sebagai Admin. Untuk masuk ke Panel Admin, silakan login dengan memasukkan email & kata sandi akun Google yang terdaftar sebagai Admin.'
+                  : 'Akun Anda belum terdaftar atau tidak memiliki akses ke sistem monitoring kegiatan pegawai.'}
               </p>
             </div>
 
@@ -350,16 +355,21 @@ export default function LoginPortal({
               {googleOAuthEnabled ? (
                 <button
                   type="button"
-                  onClick={handleGoogleLogin}
+                  onClick={() => handleGoogleLogin(deniedReason === 'not_admin' ? 'admin' : 'user')}
                   className="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change"
                 >
-                  <span className="text-label-lg">Gunakan Akun Google Lain</span>
+                  <span className="text-label-lg">
+                    {deniedReason === 'not_admin'
+                      ? 'Login dengan Akun Google Admin'
+                      : 'Gunakan Akun Google Lain'}
+                  </span>
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => {
                     setLoginEmail('');
+                    setDeniedReason(null);
                     setView('login');
                     setTimeout(() => emailInputRef.current?.focus(), 0);
                   }}
@@ -370,7 +380,10 @@ export default function LoginPortal({
               )}
               <button
                 type="button"
-                onClick={() => setView('login')}
+                onClick={() => {
+                  setDeniedReason(null);
+                  setView('login');
+                }}
                 className="w-full inline-flex items-center justify-center px-lg py-md rounded bg-surface border border-border text-on-surface hover:bg-surface-subtle transition-colors duration-state-change"
               >
                 <span className="text-label-lg">Kembali ke Halaman Login</span>
@@ -470,17 +483,28 @@ export default function LoginPortal({
             </div>
           )}
 
-          {/* Primary Google Sign-In CTA */}
+          {/* Primary Google Sign-In & Admin Login CTAs */}
           <div className="flex flex-col gap-sm">
             <button
               type="button"
-              onClick={handleGoogleLogin}
+              onClick={() => handleGoogleLogin('user')}
               disabled={!googleOAuthEnabled}
               className="w-full inline-flex items-center justify-center gap-md px-xl py-md rounded-lg border border-border bg-surface text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-state-change shadow-sm"
             >
               <GoogleLogoIcon />
               <span className="text-title-sm">Masuk dengan Google</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleGoogleLogin('admin')}
+              disabled={!googleOAuthEnabled}
+              className="w-full inline-flex items-center justify-center gap-sm px-xl py-md rounded-lg border border-primary/30 bg-soft-green/50 text-on-soft-green hover:bg-soft-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-state-change"
+            >
+              <Shield className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-title-sm">Masuk sebagai Admin</span>
+            </button>
+
             {!googleOAuthEnabled && (
               <p className="text-label-md text-muted-text">
                 Mode pengembangan: lengkapi <code className="font-mono">GOOGLE_OAUTH_CLIENT_ID</code>{' '}
