@@ -4,7 +4,6 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
-  CalendarDays,
   CheckCircle2,
   ClipboardList,
   Clock,
@@ -157,26 +156,12 @@ export default function AdminDashboard({
   );
 
   const stats = useMemo(() => {
-    const now = Date.now();
-    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-    const recentCount = agendas.filter((a) => {
-      const ms = parseCreatedAtMs(a.createdAt);
-      return ms > 0 && now - ms <= sevenDaysMs;
-    }).length;
-    const inProgressCount = agendas.filter((a) => a.status === 'Dalam Proses').length;
-    const pendingCount = agendas.filter((a) => a.status === 'Belum Dimulai').length;
-    const doneCount = agendas.filter((a) => a.status === 'Selesai').length;
     const activeEmployees = employees.filter((e) => e.isActive).length;
     return {
-      totalAgendas: agendas.length,
-      recentCount,
-      inProgressCount,
-      pendingCount,
-      doneCount,
       totalEmployees: employees.length,
       activeEmployees,
     };
-  }, [agendas, employees]);
+  }, [employees]);
 
   const sortedFilteredAgendas = useMemo(() => {
     const q = agendaSearch.trim().toLowerCase();
@@ -417,59 +402,6 @@ export default function AdminDashboard({
       </header>
 
       <main className="flex-1 w-full max-w-7xl mx-auto p-lg lg:p-2xl flex flex-col gap-xl">
-        {/* 3 Compact Summary Cards */}
-        <section aria-label="Ringkasan Admin" className="grid grid-cols-1 sm:grid-cols-3 gap-md">
-          <div className="bg-surface border border-border rounded-xl p-lg flex items-start justify-between gap-md">
-            <div className="flex flex-col gap-xs">
-              <span className="text-label-md text-muted-text">Total Agenda</span>
-              <span className="font-headline text-headline-lg text-on-surface tabular-nums">
-                {stats.totalAgendas}
-              </span>
-              <span className="text-label-md text-muted-text">
-                {stats.pendingCount} belum mulai · {stats.inProgressCount} proses · {stats.doneCount}{' '}
-                selesai
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-lg bg-soft-green text-on-soft-green flex items-center justify-center shrink-0">
-              <ClipboardList className="w-5 h-5" />
-            </div>
-          </div>
-
-          <div className="bg-surface border border-border rounded-xl p-lg flex items-start justify-between gap-md">
-            <div className="flex flex-col gap-xs">
-              <span className="text-label-md text-muted-text">Agenda Baru (7 Hari Terakhir)</span>
-              <span className="font-headline text-headline-lg text-on-surface tabular-nums">
-                {stats.recentCount}
-              </span>
-              <span className="text-label-md text-muted-text">
-                Diurutkan dari pengajuan paling baru
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-lg bg-soft-blue text-on-soft-blue flex items-center justify-center shrink-0">
-              <CalendarDays className="w-5 h-5" />
-            </div>
-          </div>
-
-          <div className="bg-surface border border-border rounded-xl p-lg flex items-start justify-between gap-md">
-            <div className="flex flex-col gap-xs">
-              <span className="text-label-md text-muted-text">Pegawai Terdaftar</span>
-              <span className="font-headline text-headline-lg text-on-surface tabular-nums">
-                {stats.activeEmployees}
-                <span className="text-body-sm text-muted-text font-normal">
-                  {' '}
-                  / {stats.totalEmployees} akun
-                </span>
-              </span>
-              <span className="text-label-md text-muted-text">
-                Otomatis terhubung via Email Google terverifikasi
-              </span>
-            </div>
-            <div className="w-10 h-10 rounded-lg bg-soft-lavender text-on-soft-lavender flex items-center justify-center shrink-0">
-              <Users className="w-5 h-5" />
-            </div>
-          </div>
-        </section>
-
         {/* Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-md border-b border-border pb-sm">
           <div className="inline-flex items-center gap-xs bg-surface border border-border rounded-lg p-1">
