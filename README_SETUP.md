@@ -78,5 +78,6 @@ Agar setiap pegawai bisa melihat agenda seluruh departemen namun **hanya pemilik
    - `AUTH_SESSION_SECRET` *(string acak untuk penandatanganan cookie sesi login pegawai)*
    - `GOOGLE_OAUTH_CLIENT_ID`
    - `GOOGLE_OAUTH_CLIENT_SECRET`
+   - `ADMIN_EMAILS` *(daftar email Admin dipisahkan koma, misal `kaishapuspito@gmail.com`, untuk mengaktifkan menu **Panel Admin (`/admin`)**, ubah status seluruh agenda, hapus agenda, & kelola akun pegawai)*
    - *(Opsional)* `ALLOWED_EMAIL_DOMAINS` (misal `pupuk-kujang.co.id` jika ingin membatasi domain)
 4. Klik **Deploy** → selesai!

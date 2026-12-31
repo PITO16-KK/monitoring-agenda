@@ -222,10 +222,12 @@ export async function updateAgendaStatusInSheets(params: {
   agendaId: string;
   actorEmployeeId?: string;
   actorEmail: string;
+  actorName?: string;
+  isAdmin?: boolean;
   status: AgendaStatus;
   documentationUrl?: string | null;
 }): Promise<{ ok: true; agenda: Agenda } | { ok: false; statusCode: number; error: string }> {
-  const { agendaId, actorEmployeeId, actorEmail, status, documentationUrl } = params;
+  const { agendaId, actorEmployeeId, actorEmail, actorName, isAdmin = false, status, documentationUrl } = params;
 
   if (!VALID_STATUSES.includes(status)) {
     return { ok: false, statusCode: 400, error: `Status tidak valid: ${status}` };
@@ -241,22 +243,25 @@ export async function updateAgendaStatusInSheets(params: {
   const snapshot = await fetchAllFromGoogleSheets();
 
   // Resolve actor strictly by verified session email against active EMPLOYEES
-  const actor = snapshot.employees.find(
+  const matchedActor = snapshot.employees.find(
     (e) => e.isActive && e.email.trim().toLowerCase() === normalizedActorEmail
   );
-  if (!actor) {
-    return {
-      ok: false,
-      statusCode: 403,
-      error: 'Akses ditolak: hanya PIC pemilik agenda yang terdaftar yang dapat mengubah status.',
-    };
-  }
-  if (
-    actorEmployeeId &&
-    !actorEmployeeId.startsWith('viewer:') &&
-    actor.id !== actorEmployeeId
-  ) {
-    return { ok: false, statusCode: 403, error: 'Identitas sesi tidak sesuai dengan data pegawai.' };
+
+  if (!isAdmin) {
+    if (!matchedActor) {
+      return {
+        ok: false,
+        statusCode: 403,
+        error: 'Akses ditolak: hanya PIC pemilik agenda yang terdaftar yang dapat mengubah status.',
+      };
+    }
+    if (
+      actorEmployeeId &&
+      !actorEmployeeId.startsWith('viewer:') &&
+      matchedActor.id !== actorEmployeeId
+    ) {
+      return { ok: false, statusCode: 403, error: 'Identitas sesi tidak sesuai dengan data pegawai.' };
+    }
   }
 
   const agendaIndex = snapshot.agendas.findIndex((a) => a.id === agendaId);
@@ -265,9 +270,11 @@ export async function updateAgendaStatusInSheets(params: {
   }
   const agenda = snapshot.agendas[agendaIndex];
 
-  // Strict ownership rule: ONLY verified email -> employeeId owner may edit (same sectionId NEVER grants edit permission)
-  if (agenda.employeeId !== actor.id) {
-    const sameSection = Boolean(actor.sectionId && actor.sectionId === agenda.sectionId);
+  // Strict ownership rule for non-admins: ONLY verified email -> employeeId owner may edit
+  // (same sectionId NEVER grants edit permission). Admins may override any agenda status.
+  const isOwner = Boolean(matchedActor && agenda.employeeId === matchedActor.id);
+  if (!isAdmin && !isOwner) {
+    const sameSection = Boolean(matchedActor?.sectionId && matchedActor.sectionId === agenda.sectionId);
     return {
       ok: false,
       statusCode: 403,
@@ -282,6 +289,11 @@ export async function updateAgendaStatusInSheets(params: {
   if (!sectionExists) {
     return { ok: false, statusCode: 400, error: 'Validasi gagal: bagian agenda tidak terdaftar pada master bagian.' };
   }
+
+  const auditActorId = matchedActor?.id || `admin:${normalizedActorEmail}`;
+  const auditActorName =
+    matchedActor?.name || actorName?.trim() || normalizedActorEmail.split('@')[0] || 'Admin';
+  const adminSuffix = isAdmin && !isOwner ? ' (oleh Admin)' : '';
 
   let normalizedDocUrl: string | null = null;
   if (status === 'Selesai') {
@@ -366,7 +378,7 @@ export async function updateAgendaStatusInSheets(params: {
     range: `${SHEET_NAMES.HISTORY}!A:H`,
     valueInputOption: 'USER_ENTERED',
     requestBody: {
-      values: [[histId, agendaId, ts.date, ts.time, actor.id, actor.name, actionText, ts.isoFull]],
+      values: [[histId, agendaId, ts.date, ts.time, auditActorId, auditActorName, `${actionText}${adminSuffix}`, ts.isoFull]],
     },
   });
 
@@ -379,4 +391,159 @@ export async function updateAgendaStatusInSheets(params: {
   };
 
   return { ok: true, agenda: updatedAgenda };
+}
+
+export async function deleteAgendaInSheets(params: {
+  agendaId: string;
+  adminEmail: string;
+  adminName?: string;
+}): Promise<{ ok: true; deletedId: string } | { ok: false; statusCode: number; error: string }> {
+  const { agendaId, adminEmail, adminName } = params;
+  const sheets = getSheetsClient();
+  const spreadsheetId = getSpreadsheetId();
+
+  const [metaRes, agSheetRes] = await Promise.all([
+    sheets.spreadsheets.get({
+      spreadsheetId,
+      fields: 'sheets.properties(sheetId,title)',
+    }),
+    sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: `${SHEET_NAMES.AGENDAS}!A1:N2000`,
+    }),
+  ]);
+
+  const agendasSheetMeta = metaRes.data.sheets?.find(
+    (s) => s.properties?.title === SHEET_NAMES.AGENDAS
+  );
+  const agendasSheetId = agendasSheetMeta?.properties?.sheetId;
+  if (typeof agendasSheetId !== 'number') {
+    return { ok: false, statusCode: 500, error: 'Tab AGENDAS tidak ditemukan di Spreadsheet.' };
+  }
+
+  const rows = agSheetRes.data.values || [];
+  if (rows.length < 2) {
+    return { ok: false, statusCode: 404, error: 'Data agenda pada spreadsheet kosong.' };
+  }
+
+  const col = indexMap(rows[0]);
+  let rowIndexZeroBased = -1;
+  let deletedTitle = agendaId;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][col.id] ?? '').trim() === agendaId) {
+      rowIndexZeroBased = i; // 0-based index in sheet (header is 0)
+      deletedTitle = String(rows[i][col.title] ?? agendaId).trim() || agendaId;
+      break;
+    }
+  }
+
+  if (rowIndexZeroBased === -1) {
+    return { ok: false, statusCode: 404, error: `Agenda tidak ditemukan: ${agendaId}` };
+  }
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId,
+    requestBody: {
+      requests: [
+        {
+          deleteDimension: {
+            range: {
+              sheetId: agendasSheetId,
+              dimension: 'ROWS',
+              startIndex: rowIndexZeroBased,
+              endIndex: rowIndexZeroBased + 1,
+            },
+          },
+        },
+      ],
+    },
+  });
+
+  // Record audit trail in STATUS_HISTORY
+  const ts = formatNowTimestampID();
+  const histId = `HIS-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+  const cleanAdminEmail = adminEmail.trim().toLowerCase();
+  const actorLabel = adminName?.trim() || cleanAdminEmail;
+  await sheets.spreadsheets.values.append({
+    spreadsheetId,
+    range: `${SHEET_NAMES.HISTORY}!A:H`,
+    valueInputOption: 'USER_ENTERED',
+    requestBody: {
+      values: [[
+        histId,
+        agendaId,
+        ts.date,
+        ts.time,
+        `admin:${cleanAdminEmail}`,
+        actorLabel,
+        `Agenda dihapus oleh Admin: ${deletedTitle}`,
+        ts.isoFull,
+      ]],
+    },
+  });
+
+  return { ok: true, deletedId: agendaId };
+}
+
+export async function setEmployeeActiveInSheets(params: {
+  employeeId: string;
+  isActive: boolean;
+  adminEmail: string;
+}): Promise<{ ok: true; employee: Employee } | { ok: false; statusCode: number; error: string }> {
+  const { employeeId, isActive, adminEmail } = params;
+  const sheets = getSheetsClient();
+  const spreadsheetId = getSpreadsheetId();
+
+  const empRes = await sheets.spreadsheets.values.get({
+    spreadsheetId,
+    range: `${SHEET_NAMES.EMPLOYEES}!A1:E1000`,
+  });
+  const rows = empRes.data.values || [];
+  if (rows.length < 2) {
+    return { ok: false, statusCode: 404, error: 'Data pegawai kosong.' };
+  }
+
+  const col = indexMap(rows[0]);
+  let rowNumber = -1;
+  let targetRow: unknown[] | null = null;
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][col.id] ?? '').trim() === employeeId) {
+      rowNumber = i + 1;
+      targetRow = rows[i];
+      break;
+    }
+  }
+
+  if (rowNumber === -1 || !targetRow) {
+    return { ok: false, statusCode: 404, error: `Pegawai tidak ditemukan: ${employeeId}` };
+  }
+
+  const targetEmail = String(targetRow[col.email] ?? '').trim().toLowerCase();
+  if (!isActive && targetEmail === adminEmail.trim().toLowerCase()) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: 'Anda tidak dapat menonaktifkan akun Anda sendiri.',
+    };
+  }
+
+  await sheets.spreadsheets.values.update({
+    spreadsheetId,
+    range: `${SHEET_NAMES.EMPLOYEES}!${colNumberToLetter(col.isActive + 1)}${rowNumber}`,
+    valueInputOption: 'USER_ENTERED',
+    requestBody: {
+      values: [[isActive ? 'TRUE' : 'FALSE']],
+    },
+  });
+
+  return {
+    ok: true,
+    employee: {
+      id: String(targetRow[col.id] ?? '').trim(),
+      name: String(targetRow[col.name] ?? '').trim(),
+      email: String(targetRow[col.email] ?? '').trim(),
+      sectionId: String(targetRow[col.sectionId] ?? '').trim(),
+      isActive,
+    },
+  };
 }

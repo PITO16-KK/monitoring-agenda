@@ -21,6 +21,7 @@ export default async function HomePage() {
   return (
     <CalendarApp
       initialUser={auth.employee}
+      initialIsAdmin={auth.isAdmin}
       initialSnapshot={auth.snapshot}
       initialTodayIso={formatNowTimestampID().isoDate}
     />

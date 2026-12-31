@@ -31,6 +31,21 @@ export function isStrictWhitelistEnabled(): boolean {
   return process.env.AUTH_REQUIRE_WHITELIST?.trim().toLowerCase() === 'true';
 }
 
+export function getAdminEmails(): string[] {
+  const raw = process.env.ADMIN_EMAILS?.trim();
+  if (!raw) return [];
+  return raw
+    .split(',')
+    .map((e) => normalizeEmail(e))
+    .filter(Boolean);
+}
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  const normalized = normalizeEmail(email);
+  if (!normalized) return false;
+  return getAdminEmails().includes(normalized);
+}
+
 export function getAllowedEmailDomains(): string[] {
   const raw = process.env.ALLOWED_EMAIL_DOMAINS?.trim();
   if (!raw) return [];

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   Bell,
   CalendarDays,
@@ -15,6 +16,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Shield,
   Sprout,
   UserCheck,
   X,
@@ -44,12 +46,14 @@ const LOCAL_MOCK_KEY = 'riset_next_mock_agendas_v1';
 
 interface CalendarAppProps {
   initialUser: Employee;
+  initialIsAdmin?: boolean;
   initialSnapshot: DirectorySnapshot;
   initialTodayIso?: string;
 }
 
 export default function CalendarApp({
   initialUser,
+  initialIsAdmin = false,
   initialSnapshot,
   initialTodayIso,
 }: CalendarAppProps) {
@@ -64,6 +68,7 @@ export default function CalendarApp({
   const [googleFormUrl, setGoogleFormUrl] = useState(initialSnapshot.googleFormUrl);
 
   const [currentUser, setCurrentUser] = useState<Employee>(initialUser);
+  const [isAdmin, setIsAdmin] = useState<boolean>(initialIsAdmin);
   const [currentYear, setCurrentYear] = useState<number>(initialDateObj.getFullYear());
   const [currentMonth, setCurrentMonth] = useState<number>(initialDateObj.getMonth());
   const [selectedDateStr, setSelectedDateStr] = useState<string>(
@@ -125,6 +130,9 @@ export default function CalendarApp({
         }
         if (data.currentUser) {
           setCurrentUser(data.currentUser);
+        }
+        if (typeof data.isAdmin === 'boolean') {
+          setIsAdmin(data.isAdmin);
         }
 
         if (data.source === 'google-sheets') {
@@ -227,7 +235,7 @@ export default function CalendarApp({
     return getSectionById(currentUser.sectionId);
   }, [currentUser, getSectionById]);
 
-  const canEditAgenda = useCallback(
+  const isActualOwner = useCallback(
     (agenda: Agenda | null): boolean => {
       if (!agenda || !currentUser || !currentUser.isActive) return false;
       if (currentUser.id.startsWith('viewer:')) return false;
@@ -237,6 +245,15 @@ export default function CalendarApp({
       return Boolean(emp && emp.isActive && secExists);
     },
     [currentUser, getEmployeeById, sections]
+  );
+
+  const canEditAgenda = useCallback(
+    (agenda: Agenda | null): boolean => {
+      if (!agenda) return false;
+      if (isAdmin) return sections.some((s) => s.id === agenda.sectionId);
+      return isActualOwner(agenda);
+    },
+    [isAdmin, isActualOwner, sections]
   );
 
   const activeSections = useMemo(() => sections.filter((s) => s.isActive), [sections]);
@@ -536,31 +553,23 @@ export default function CalendarApp({
               <Layers className="w-4 h-4 shrink-0" />
               <span className="text-body-sm">Daftar Bagian</span>
             </button>
-          </nav>
 
-          {/* Department Info & Live Storage Status */}
-          <div className="mx-lg mt-lg p-md rounded-lg bg-surface-subtle border border-border flex flex-col gap-xs">
-            <p className="text-label-sm text-on-surface">PT Pupuk Kujang</p>
-            <p className="text-label-md text-muted-text">
-              Departemen Riset • Monitoring kegiatan berbasis bagian.
-            </p>
-            <div className="mt-xs pt-xs border-t border-border flex items-center justify-between gap-xs">
-              <span className="inline-flex items-center gap-xs min-w-0">
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    dataSource === 'google-sheets' ? 'bg-primary' : 'bg-muted-text'
-                  }`}
-                />
-                <span
-                  className={`text-label-md truncate ${
-                    dataSource === 'google-sheets' ? 'text-primary' : 'text-muted-text'
-                  }`}
-                >
-                  {dataSource === 'google-sheets' ? 'Google Sheets Aktif' : 'Mode Mock Lokal'}
+            {isAdmin && (
+              <Link
+                href="/admin"
+                onClick={() => setSidebarOpen(false)}
+                className="mt-sm pt-sm border-t border-border w-full flex items-center justify-between gap-md px-md py-sm rounded text-primary hover:bg-soft-green/70 transition-colors duration-state-change"
+              >
+                <span className="flex items-center gap-md">
+                  <Shield className="w-4 h-4 shrink-0" />
+                  <span className="text-label-lg">Panel Admin</span>
                 </span>
-              </span>
-            </div>
-          </div>
+                <span className="text-label-sm px-xs py-0.5 rounded-full bg-soft-green text-on-soft-green">
+                  Admin
+                </span>
+              </Link>
+            )}
+          </nav>
         </div>
 
         {/* Bottom Authenticated User & Logout */}
@@ -896,7 +905,8 @@ export default function CalendarApp({
         agenda={activeModalAgenda}
         section={activeModalAgenda ? getSectionById(activeModalAgenda.sectionId) : null}
         pic={activeModalAgenda ? getEmployeeById(activeModalAgenda.employeeId) : null}
-        isOwner={canEditAgenda(activeModalAgenda)}
+        isOwner={isActualOwner(activeModalAgenda)}
+        isAdmin={isAdmin}
         isSaving={isSaving}
         onClose={() => setActiveModalAgendaId(null)}
         onSave={handleSaveAgendaStatus}

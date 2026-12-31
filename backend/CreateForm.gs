@@ -57,17 +57,17 @@ function createAgendaGoogleForm() {
     )
     .setAllowResponseEdits(false);
 
-  // 1. Bagian (dinamis dari master tab SECTIONS)
+  // 1. Kelompok Kerja Fungsional (dinamis dari master tab SECTIONS)
   const sectionChoices = sections.map(s => s.name);
-  form.addListItem()
-    .setTitle('Bagian')
-    .setHelpText('Pilih bagian pekerjaan yang telah ditentukan di sistem.')
+  form.addMultipleChoiceItem()
+    .setTitle('Kelompok Kerja Fungsional')
+    .setHelpText('Pilih Fungsi Sesuai Penugasan')
     .setChoiceValues(sectionChoices)
     .setRequired(true);
 
-  // 2. Nama Lengkap PIC (isian singkat — pegawai menulis nama sendiri; kepemilikan dikunci ke Verified Email)
+  // 2. Nama PIC (isian singkat — pegawai menulis nama sendiri; kepemilikan dikunci ke Verified Email)
   form.addTextItem()
-    .setTitle('Nama Lengkap PIC')
+    .setTitle('Nama PIC')
     .setHelpText(
       'Tulis nama lengkap Anda sebagai PIC kegiatan. Hak ubah status agenda otomatis terikat ' +
       'pada alamat Email Google yang terverifikasi saat mengirim formulir ini.'
@@ -175,45 +175,52 @@ function migrateExistingFormToEmailBasedPic() {
   const sections = readSections_(ss).filter(s => s.isActive);
   const sectionChoices = sections.map(s => s.name);
 
-  let replacedDropdownPic = false;
+  let replacedPicField = false;
   const items = form.getItems();
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
-    const title = item.getTitle();
-    if (title === 'Bagian' && item.getType() === FormApp.ItemType.LIST && sectionChoices.length > 0) {
-      item.asListItem().setChoiceValues(sectionChoices);
+    const title = String(item.getTitle() || '').trim();
+    if (
+      (title === 'Kelompok Kerja Fungsional' || title === 'Bagian') &&
+      sectionChoices.length > 0
+    ) {
+      if (item.getType() === FormApp.ItemType.LIST) {
+        item.asListItem().setChoiceValues(sectionChoices);
+      } else if (item.getType() === FormApp.ItemType.MULTIPLE_CHOICE) {
+        item.asMultipleChoiceItem().setChoiceValues(sectionChoices);
+      }
     } else if (
       (title === 'Nama PIC' || title === 'Nama Lengkap PIC') &&
-      item.getType() === FormApp.ItemType.LIST
+      (item.getType() === FormApp.ItemType.LIST || item.getType() === FormApp.ItemType.MULTIPLE_CHOICE)
     ) {
       const idx = item.getIndex();
       form.deleteItem(item);
       const textItem = form.addTextItem()
-        .setTitle('Nama Lengkap PIC')
+        .setTitle('Nama PIC')
         .setHelpText(
           'Tulis nama lengkap Anda sebagai PIC kegiatan. Hak ubah status agenda otomatis terikat ' +
           'pada alamat Email Google yang terverifikasi saat mengirim formulir ini.'
         )
         .setRequired(true);
       form.moveItem(textItem.getIndex(), idx);
-      replacedDropdownPic = true;
+      replacedPicField = true;
     }
   }
 
   Logger.log(
-    'Migrasi form selesai. Dropdown Bagian disinkronkan (' + sectionChoices.length + ' bagian). ' +
-    (replacedDropdownPic
-      ? 'Field Nama PIC berhasil diubah dari dropdown menjadi isian teks singkat.'
-      : 'Field Nama Lengkap PIC sudah berupa teks atau tidak ditemukan dropdown lama.')
+    'Migrasi form selesai. Pilihan Kelompok Kerja Fungsional disinkronkan (' + sectionChoices.length + ' bagian). ' +
+    (replacedPicField
+      ? 'Field Nama PIC berhasil diubah menjadi isian teks singkat.'
+      : 'Field Nama PIC sudah berupa isian teks singkat.')
   );
   Logger.log('PENTING: Buka Edit Form -> Settings -> Responses -> Collect email addresses -> pilih "Verified".');
 
-  return { ok: true, replacedDropdownPic: replacedDropdownPic, sectionsCount: sectionChoices.length };
+  return { ok: true, replacedPicField: replacedPicField, sectionsCount: sectionChoices.length };
 }
 
 /**
  * Jalankan fungsi ini kapan saja setelah Anda menambah Bagian baru di tab `SECTIONS`
- * agar pilihan dropdown `Bagian` di Google Form otomatis ikut diperbarui.
+ * agar pilihan `Kelompok Kerja Fungsional` di Google Form otomatis ikut diperbarui.
  */
 function syncFormChoicesFromMaster() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -227,16 +234,19 @@ function syncFormChoicesFromMaster() {
   const sections = readSections_(ss).filter(s => s.isActive);
   const sectionChoices = sections.map(s => s.name);
 
-  const items = form.getItems(FormApp.ItemType.LIST);
-  items.forEach(item => {
-    const title = item.getTitle();
-    if (title === 'Bagian' && sectionChoices.length > 0) {
-      item.asListItem().setChoiceValues(sectionChoices);
+  form.getItems().forEach(item => {
+    const title = String(item.getTitle() || '').trim();
+    if ((title === 'Kelompok Kerja Fungsional' || title === 'Bagian') && sectionChoices.length > 0) {
+      if (item.getType() === FormApp.ItemType.LIST) {
+        item.asListItem().setChoiceValues(sectionChoices);
+      } else if (item.getType() === FormApp.ItemType.MULTIPLE_CHOICE) {
+        item.asMultipleChoiceItem().setChoiceValues(sectionChoices);
+      }
     }
   });
 
   Logger.log(
-    'Pilihan dropdown Bagian pada Google Form berhasil disinkronkan (' + sectionChoices.length + ' bagian).'
+    'Pilihan Kelompok Kerja Fungsional pada Google Form berhasil disinkronkan (' + sectionChoices.length + ' bagian).'
   );
   return {
     ok: true,

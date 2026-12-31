@@ -48,6 +48,7 @@ export interface BootstrapResponse {
   syncedAt: string;
   googleFormUrl: string;
   currentUser?: Employee;
+  isAdmin?: boolean;
   sections: Section[];
   employees: Employee[];
   agendas: Agenda[];

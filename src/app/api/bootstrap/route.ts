@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
     return unauthRes;
   }
 
-  const { snapshot, employee } = auth;
+  const { snapshot, employee, isAdmin } = auth;
   const payload: BootstrapResponse = {
     ok: true,
     source: snapshot.source,
@@ -53,6 +53,7 @@ export async function GET(req: NextRequest) {
     syncedAt: new Date().toISOString(),
     googleFormUrl: snapshot.googleFormUrl,
     currentUser: employee,
+    isAdmin,
     sections: snapshot.sections,
     employees: snapshot.employees,
     agendas: snapshot.agendas,

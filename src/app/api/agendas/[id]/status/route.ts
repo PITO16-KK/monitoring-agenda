@@ -6,6 +6,7 @@ import {
   verifySessionToken,
 } from '@/lib/auth-session';
 import { findActiveEmployeeByEmail, normalizeEmail } from '@/lib/directory';
+import { isAdminEmail } from '@/lib/google-oauth';
 import { isGoogleSheetsConfigured, updateAgendaStatusInSheets } from '@/lib/google-sheets';
 import { DEFAULT_EMPLOYEES } from '@/lib/mock-data';
 import type { AgendaStatus } from '@/types/agenda';
@@ -62,10 +63,12 @@ export async function PATCH(
   // Actor identity is strictly derived from the verified server-side session email
   const actorEmployeeId = tokenResult.payload.empId;
   const actorEmail = normalizeEmail(tokenResult.payload.email);
+  const actorName = tokenResult.payload.name;
+  const adminOverride = isAdminEmail(actorEmail);
 
   if (!isGoogleSheetsConfigured()) {
     const mockActor = findActiveEmployeeByEmail(DEFAULT_EMPLOYEES, actorEmail);
-    if (!mockActor) {
+    if (!adminOverride && !mockActor) {
       return NextResponse.json(
         { ok: false, error: 'Akun pegawai aktif tidak ditemukan.' },
         { status: 403 }
@@ -87,6 +90,8 @@ export async function PATCH(
       agendaId,
       actorEmployeeId,
       actorEmail,
+      actorName,
+      isAdmin: adminOverride,
       status: body.status,
       documentationUrl: body.documentationUrl,
     });

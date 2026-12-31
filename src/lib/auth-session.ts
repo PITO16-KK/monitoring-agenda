@@ -6,7 +6,7 @@ import {
   normalizeEmail,
   type DirectorySnapshot,
 } from '@/lib/directory';
-import { isEmailAllowedByDomain, isStrictWhitelistEnabled } from '@/lib/google-oauth';
+import { isAdminEmail, isEmailAllowedByDomain, isStrictWhitelistEnabled } from '@/lib/google-oauth';
 import type { Employee } from '@/types/agenda';
 
 export const SESSION_COOKIE_NAME = 'riset_session';
@@ -32,6 +32,7 @@ export type AuthCheckResult =
       ok: true;
       employee: Employee;
       isViewerOnly: boolean;
+      isAdmin: boolean;
       session: SessionPayload;
       snapshot: DirectorySnapshot;
     }
@@ -185,12 +186,13 @@ export async function authenticateWithDirectory(
   }
 
   const sessionEmail = normalizeEmail(tokenResult.payload.email);
+  const adminFlag = isAdminEmail(sessionEmail);
   const matchedRecord = snapshot.employees.find(
     (emp) => normalizeEmail(emp.email) === sessionEmail
   );
 
   if (matchedRecord) {
-    if (!matchedRecord.isActive) {
+    if (!matchedRecord.isActive && !adminFlag) {
       return {
         ok: false,
         reason: 'denied',
@@ -202,16 +204,18 @@ export async function authenticateWithDirectory(
       ok: true,
       employee: matchedRecord,
       isViewerOnly: false,
+      isAdmin: adminFlag,
       session: tokenResult.payload,
       snapshot,
     };
   }
 
-  // Verified Google user who has not yet submitted a Google Form -> allow read-only department viewing
+  // Verified Google user (or configured admin) who has not yet submitted a Google Form
   if (
-    tokenResult.payload.authMethod === 'google' &&
-    !isStrictWhitelistEnabled() &&
-    isEmailAllowedByDomain(sessionEmail)
+    adminFlag ||
+    (tokenResult.payload.authMethod === 'google' &&
+      !isStrictWhitelistEnabled() &&
+      isEmailAllowedByDomain(sessionEmail))
   ) {
     const viewerEmployee: Employee = {
       id: `viewer:${sessionEmail}`,
@@ -224,6 +228,7 @@ export async function authenticateWithDirectory(
       ok: true,
       employee: viewerEmployee,
       isViewerOnly: true,
+      isAdmin: adminFlag,
       session: tokenResult.payload,
       snapshot,
     };

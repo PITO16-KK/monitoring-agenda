@@ -17,6 +17,7 @@ interface ActivityModalProps {
   section: Section | null;
   pic: Employee | null;
   isOwner: boolean;
+  isAdmin?: boolean;
   isSaving: boolean;
   onClose: () => void;
   onSave: (agendaId: string, newStatus: AgendaStatus, docUrl: string | null) => Promise<void>;
@@ -28,6 +29,7 @@ export default function ActivityModal({
   section,
   pic,
   isOwner,
+  isAdmin = false,
   isSaving,
   onClose,
   onSave,
@@ -53,9 +55,10 @@ export default function ActivityModal({
   const savedDocCheck = normalizeAndValidateDocUrl(agenda.documentationUrl);
   const hasSavedDoc = Boolean(savedDocCheck.valid && savedDocCheck.url);
 
+  const canEdit = isOwner || isAdmin;
   const initialDoc = (agenda.documentationUrl || '').trim();
   const hasUnsavedChanges =
-    isOwner &&
+    canEdit &&
     (statusDraft !== agenda.status ||
       (statusDraft === 'Selesai' && docUrlDraft.trim() !== initialDoc));
 
@@ -120,11 +123,15 @@ export default function ActivityModal({
               >
                 {agenda.status}
               </span>
-              {isOwner && (
+              {isOwner ? (
                 <span className="text-label-sm px-sm py-xs rounded-full bg-soft-green text-on-soft-green">
                   Agenda milik Anda
                 </span>
-              )}
+              ) : isAdmin ? (
+                <span className="text-label-sm px-sm py-xs rounded-full bg-soft-blue text-on-soft-blue">
+                  Wewenang Admin
+                </span>
+              ) : null}
             </div>
             <h2 id="modal-title" className="font-headline text-headline-md text-on-surface mt-xs">
               {agenda.title}
@@ -264,8 +271,8 @@ export default function ActivityModal({
             </div>
           )}
 
-          {/* Owner-only Status & Documentation Input (Hidden completely for non-owners) */}
-          {isOwner && (
+          {/* Owner or Admin Status & Documentation Input (Hidden completely for non-owners) */}
+          {canEdit && (
             <div className="p-lg rounded-lg border border-border bg-surface flex flex-col gap-md shrink-0">
               <div className="flex flex-col gap-xs">
                 <label htmlFor="modal-status-select" className="text-label-lg text-on-surface">
@@ -322,7 +329,7 @@ export default function ActivityModal({
 
         {/* Footer */}
         <footer className="px-2xl py-lg border-t border-border bg-surface-subtle flex items-center justify-end gap-sm shrink-0">
-          {isOwner ? (
+          {canEdit ? (
             <>
               <button
                 type="button"
